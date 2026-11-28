@@ -1,6 +1,6 @@
-# Lisa’s BIG BERLIN HACK handbook
+# Liza’s BIG BERLIN HACK handbook
 
-I’m Lisa, competing solo in Berlin on 28–29 November 2026. My submission deadline is **Sunday 29 November at 14:00 CET**. I need a public repository, a two-minute demo and at least four partner technologies. **Tavily was excluded** when its representatives did not attend. Its listing in the saved dashboard and Luma page is historical.
+I’m Liza, competing solo in Berlin on 28–29 November 2026. My submission deadline is **Sunday 29 November at 14:00 CET**. I need a public repository, a two-minute demo and at least four partner technologies. **Tavily was excluded** when its representatives did not attend. Its listing in the saved dashboard and Luma page is historical.
 
 [Schedule](#schedule-and-venue) · [Submission](#submission-and-finals) · [Tracks](#track-briefs) · [Side challenges](#side-challenges) · [Partner contacts](#partner-resources-and-contacts) · [Espresso API](#f13-espresso-api) · [Sources](#source-register)
 
@@ -102,7 +102,7 @@ The requested five-minute demo follows one visit from raw inputs through correct
 
 ## Side challenges
 
-The original overview counted eight tracks and six side challenges. Lisa’s on-site correction removes Tavily from the six, leaving **five active side challenges** in these materials.
+The original overview counted eight tracks and six side challenges. Liza’s on-site correction removes Tavily from the six, leaving **five active side challenges** in these materials.
 
 | Sponsor | Entry and evidence | Advertised award |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ The original overview counted eight tracks and six side challenges. Lisa’s on-
 | ClickHouse — Best Build on ClickHouse | Use ClickHouse to power the demo. The brief highlights real-time data for building, observing and securing apps and AI agents. The supplied entry lists no scoring weights. | Fulham FC shirts, $1,000 in ClickHouse team credits and a €500 Amazon gift card |
 | Google DeepMind — Best use of Gemini | Any track may enter. Use an eligible model in the live core path. The event lists Gemini 4 Neon, Carbon, Hydrogen, Decision 1, Managed Agents or Gemini multimodal models. Write core product and agent logic during 28–29 November in Berlin. Submit a public repo with clean history, documented models and zero exposed keys. | Google Cloud credits **per member** of the top three teams: $3,000 first, $1,000 second, $500 third, for post-event Gemini API, Vertex AI and Google Cloud usage |
 
-**Historical listing.** The original directory described Tavily’s web search, extraction, research and crawling API, a shared credit code and “Best use of Tavily.” Its representatives did not attend and the sponsor was excluded, according to Lisa. Its technology, award and credits are excluded from my event plan.
+**Historical listing.** The original directory described Tavily’s web search, extraction, research and crawling API, a shared credit code and “Best use of Tavily.” Its representatives did not attend and the sponsor was excluded, according to Liza. Its technology, award and credits are excluded from my event plan.
 
 ## Partner resources and contacts
 
@@ -282,4 +282,4 @@ The event information reflects the supplied 28 November captures and my on-site 
 | `{Tech_ Europe} Hackathons_files/` | Companion JavaScript and stylesheet files | Browser assets for the FAQ capture |
 | `f13-espresso-api.pdf` | pp. 1–11 | Connection and client examples pp. 1–3, request/response and SVG handling pp. 3–5, errors and limits pp. 5–6, prompting and tool schema p. 6, ideas and gallery pp. 7–11 |
 | `BIG BERLIN HACK - 350+ Builders from all over Europe -€10k Cash Main Prize · Luma.pdf` | pp. 1–4 | Public listing, hosts and schedule p. 1, partner roles and Discord p. 2, admission notices and street address p. 3, map/footer p. 4 |
-| Lisa’s participant update | 28 November | Solo authorship and Tavily’s exclusion supersede any inference from the original sponsor list. |
+| Liza’s participant update | 28 November | Solo authorship and Tavily’s exclusion supersede any inference from the original sponsor list. |
