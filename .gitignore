@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+/private-event-materials/
+/{Tech_ Europe} Hackathons*
+/BIG BERLIN HACK*Luma.pdf
+/f13-espresso-api.pdf
