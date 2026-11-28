@@ -6,3 +6,7 @@
 /{Tech_ Europe} Hackathons*
 /BIG BERLIN HACK*Luma.pdf
 /f13-espresso-api.pdf
+node_modules/
+dist/
+test-results/
+playwright-report/
