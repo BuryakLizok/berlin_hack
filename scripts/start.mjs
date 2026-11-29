@@ -62,5 +62,5 @@ const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 4173);
 attachVoiceStream(server);
 server.listen(port, host, () =>
-  console.log('Imagine It! listening at http://' + host + ':' + port),
+  console.log('Dream Knight listening at http://' + host + ':' + port),
 );

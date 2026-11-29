@@ -12,7 +12,7 @@ const paper = (width, height, shapes) =>
 
 const baguetteRecord = JSON.parse(
   readFileSync(
-    new URL('../docs/imagine-it/f13-baguette.json', import.meta.url),
+    new URL('../docs/dream-knight/f13-baguette.json', import.meta.url),
     'utf8',
   ),
 );
@@ -25,7 +25,7 @@ const drawings = [
     sizeClass: 'long',
     pattern: /\b(baguette|loaf|bread)\b/i,
     svg: readFileSync(
-      new URL('../docs/imagine-it/f13-baguette.svg', import.meta.url),
+      new URL('../docs/dream-knight/f13-baguette.svg', import.meta.url),
       'utf8',
     ).trim(),
     provenance: {

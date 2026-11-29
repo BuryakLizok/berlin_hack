@@ -15,7 +15,7 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'imagine-it-api',
+      name: 'dream-knight-api',
       async configureServer(server) {
         loadEnvironment();
         const { handleApi, attachVoiceStream } = await import('./server/index.mjs');

@@ -1,4 +1,4 @@
-# The Lantern Hollow demo
+# Dream Knight demo
 
 **Pitch.** “What would you invent to cross this hollow? Say it, drag the drawing into place, and try it.”
 

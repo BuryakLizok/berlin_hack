@@ -720,6 +720,6 @@ if (
   const server = createServer(handleApi);
   attachVoiceStream(server);
   server.listen(port, '127.0.0.1', () =>
-    console.log('Imagine It! API on http://127.0.0.1:' + port),
+    console.log('Dream Knight API on http://127.0.0.1:' + port),
   );
 }

@@ -1,10 +1,10 @@
-# Imagine It!
+# Dream Knight
 
 I’m Liza, building this solo browser game for the F13 track at BIG BERLIN HACK. Vesper is a small moth courier trying to reach the embroidered moth flag across a cavern abyss. A beetle patrols the far flag. If it catches Vesper or he falls through the abyss, he drops back into the cave through the ceiling crack. Avoid its lunge and land three weapon hits to unlock the finish. Move with **← / →** and jump with **↑ or Space**. Allow microphone access and speak while you play. You can interrupt Vesper mid-sentence. Your words appear as live captions while you speak. Vesper asks for help crossing the abyss, suggests how to use your drawings and calls out the beetle. Ask “what do you need?” for a hint. Say **“banana”** or **“draw a torch”** and pause. Keep asking for items while F13 draws. The side queue lists custom drawings while they load. For saved demo props, the ceiling crack glows red and sheds embers during the one-second wait. The rumble builds and red light washes over the surrounding stone. Both fade as the drawing emerges. Press **M** to mute or unmute your microphone. A red microphone icon means input is muted. Vesper can still speak. F13 draws the object and drops it through the ceiling crack. Grab a drawing with the mouse or a finger. It pivots around the spot you grab. Lift a plank by its end to let it swing, or grab near its middle to carry it level. With a drawing selected, hold **H** for one second to fix its position and angle, even in midair. Hold **H** again to release it. Drawings keep their summoned size. A small ring fills while pinning or releasing. On touchscreens, hold the pin in the movement controls. Open **Controls** in the top-right corner for the bindings. A long drawing can bridge the gap if both ends rest on solid ground. Dropped drawings that fall out of the cave return through the crack. Trampolines boost jumps. Torches and flashlights illuminate the stone. Beside a sword, throwable rock or magic wand, tap **E** once to equip it. Aim with the mouse and press **F** to cast a fireball or throw a rock. **F** swings an equipped sword. A thrown rock can be picked up again. **Q** drops the equipped weapon. On a touchscreen, tap the hand to equip or drop, and tap the attack button to attack. Click a drawing and hold **R** for one second to delete it. With no drawing selected, hold **R** for two seconds or say **“new round”** to clear the world and restore your energy.
 
-![Vesper on the near ledge of the belfry abyss](docs/imagine-it/lantern-hollow.png)
+![Vesper on the near ledge of the belfry abyss](docs/dream-knight/lantern-hollow.png)
 
-[Watch a 21-second rehearsal of the earlier meadow prototype](docs/imagine-it/gameplay-preview.mp4) showing a failed placement, a retry with the same drawing and a successful crossing. The recording uses the prepared sketchbook.
+[Watch a 21-second rehearsal of the earlier meadow prototype](docs/dream-knight/gameplay-preview.mp4) showing a failed placement, a retry with the same drawing and a successful crossing. The recording uses the prepared sketchbook.
 
 ## Run the game
 
@@ -49,7 +49,7 @@ The browser suite uses controlled provider responses to exercise recording, capt
 
 ## Project documentation
 
-- [Two-minute demo walkthrough](docs/imagine-it/DEMO.md)
-- [Project brief and build plan](docs/imagine-it/BUILD_PLAN.md)
+- [Two-minute demo walkthrough](docs/dream-knight/DEMO.md)
+- [Project brief and build plan](docs/dream-knight/BUILD_PLAN.md)
 - [Hackathon rules, partner resources and Espresso reference](HACKATHON.md)
 - [Codex project instructions](AGENTS.md)

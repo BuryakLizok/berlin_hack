@@ -1,8 +1,8 @@
-# Imagine It!
+# Dream Knight
 
 **Your imagination is your inventory.** I’m Liza, building a browser puzzle game for the F13 track. A player speaks or types an everyday object, receives an F13 drawing of it, then places and rotates that drawing to help Milo cross a gap. My judges’ conversation confirmed interest in the idea and in individual vector modules. This document records the original scope. The [README](../../README.md) records the implemented game and verification results.
 
-![Imagine It concept board showing a banana bridge, a cat rescue and a wobbly tower](concept-board.png)
+![Early concept board showing a banana bridge, a cat rescue and a wobbly tower](concept-board.png)
 
 *Concept art supplied with the project brief. The three scenes illustrate possible levels. Playable assets will come from actual Espresso responses.*
 
@@ -67,6 +67,6 @@ For the finalist stage, invite an audience suggestion and leave time for its res
 
 ## Source reconciliation
 
-The input was the 28 November *Imagine It!* project brief, its original concept board, two illustrated excerpts from the Espresso guide and two reference PDFs. Both supplied Markdown copies are identical. The complete original bundle is retained locally under the ignored private event materials directory. The board above is original concept art. The two other images reproduce examples from pages 7–8 of the sponsor guide.
+The input was the 28 November project brief, its original concept board, two illustrated excerpts from the Espresso guide and two reference PDFs. Both supplied Markdown copies are identical. The complete original bundle is retained locally under the ignored private event materials directory. The board above is original concept art. The two other images reproduce examples from pages 7–8 of the sponsor guide.
 
 The [event handbook](../../HACKATHON.md#submission-and-finals) includes the competition and registration sources omitted from the shorter event capture. **Sunday 29 November at 14:00 CET is the project submission and competition opt-in deadline. €10,000 is the first-place main prize. F13 separately advertises €2,500.** Sponsor feedback on the concept does not establish acceptance of a fallback demo or enrollment in side challenges.

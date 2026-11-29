@@ -6,7 +6,7 @@ test('production serves the game and a working prepared-object API on one origin
   const root = await request.get('/');
   expect(root.ok()).toBeTruthy();
   expect(root.headers()['content-type']).toContain('text/html');
-  expect(await root.text()).toContain('Imagine It!');
+  expect(await root.text()).toContain('Dream Knight');
   const status = await request.get('/api/status');
   expect(status.ok()).toBeTruthy();
   const initial = await status.json();

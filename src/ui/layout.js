@@ -21,8 +21,8 @@ function demoPreview(name) {
 }
 
 export function layout() {
-  return `<main id="stage" aria-label="The Lantern Hollow">
-    <div id="game" tabindex="0" role="group" aria-label="Lantern Hollow game world"></div>
+  return `<main id="stage" aria-label="Dream Knight">
+    <div id="game" tabindex="0" role="group" aria-label="Dream Knight game world"></div>
     <span id="rift-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
     <aside id="drawing-queue" aria-label="Drawing queue" hidden>
       <span class="queue-title">Drawing queue</span>
