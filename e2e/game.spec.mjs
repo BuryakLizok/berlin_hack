@@ -1553,6 +1553,10 @@ for (const weapon of combatDrawings) {
     await expect.poll(() => recoil.evaluate(reaction => reaction.tilt)).toBeGreaterThan(18);
     await recoil.dispose();
     await walkUntil(page, approach, async () => (await game.getAttribute('data-outcome')) === 'success');
+    const completion = page.getByText('Level complete', { exact: true });
+    await expect(completion).toBeHidden();
+    await expect(completion).toHaveCSS('transition-delay', '3s');
+    await expect(completion).toBeVisible({ timeout: 5000 });
     await expect.poll(() => wins.length).toBe(1);
     const response = await wins[0].response();
     expect(response.ok()).toBeTruthy();

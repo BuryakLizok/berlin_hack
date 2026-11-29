@@ -27,6 +27,25 @@ body { overscroll-behavior: none; }
   touch-action: none !important;
 }
 #game:focus { outline: none; }
+#level-complete {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: .45em 1.4em;
+  color: var(--bone);
+  background: linear-gradient(90deg, transparent, #080e16e8 22% 78%, transparent);
+  font: 500 clamp(1.6rem, 4vw, 3.5rem)/1.2 Georgia, serif;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 8px #030608;
+}
+#game[data-outcome="success"] + #level-complete {
+  visibility: visible;
+  transition: visibility 0s 3s;
+}
 button {
   -webkit-appearance: none;
   appearance: none;
