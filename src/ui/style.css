@@ -33,6 +33,7 @@ body { overscroll-behavior: none; }
   left: 50%;
   transform: translateX(-50%);
   visibility: hidden;
+  opacity: 0;
   pointer-events: none;
   white-space: nowrap;
   padding: .45em 1.4em;
@@ -44,7 +45,11 @@ body { overscroll-behavior: none; }
 }
 #game[data-outcome="success"] + #level-complete {
   visibility: visible;
-  transition: visibility 0s 3s;
+  opacity: 1;
+  transition-property: visibility, opacity;
+  transition-duration: 0s, 800ms;
+  transition-timing-function: ease-in-out;
+  transition-delay: 1s;
 }
 button {
   -webkit-appearance: none;

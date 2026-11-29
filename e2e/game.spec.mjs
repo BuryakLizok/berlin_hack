@@ -1555,8 +1555,14 @@ for (const weapon of combatDrawings) {
     await walkUntil(page, approach, async () => (await game.getAttribute('data-outcome')) === 'success');
     const completion = page.getByText('Level complete', { exact: true });
     await expect(completion).toBeHidden();
-    await expect(completion).toHaveCSS('transition-delay', '3s');
-    await expect(completion).toBeVisible({ timeout: 5000 });
+    await expect(completion).toHaveCSS('opacity', '0');
+    await expect(completion).toHaveCSS('transition-delay', /^1s(?:, 1s)?$/);
+    await expect.poll(() => completion.evaluate(node => {
+      const opacity = Number(getComputedStyle(node).opacity);
+      return opacity > 0 && opacity < 1;
+    }), { intervals: [25] }).toBe(true);
+    await expect(completion).toBeVisible();
+    await expect(completion).toHaveCSS('opacity', '1');
     await expect.poll(() => wins.length).toBe(1);
     const response = await wins[0].response();
     expect(response.ok()).toBeTruthy();
