@@ -91,7 +91,7 @@ test('prepared art, preview, reservations, retries and attempt events agree', as
     clickhouse: false,
   });
   const result = await api('/preview', { prompt: 'baguette' });
-  assert.equal(result.data.cost, 3);
+  assert.equal(result.data.cost, 0);
   assert.equal(result.data.source, 'espresso-archive');
   const body = { prompt: 'baguette', requestId: 'first', cost: 0, energy: 100 };
   const first = await api('/objects', body);
@@ -104,7 +104,7 @@ test('prepared art, preview, reservations, retries and attempt events agree', as
   assert.ok(
     first.data.asset.generationPrompt.includes(first.data.asset.originalPrompt),
   );
-  assert.equal(first.data.energy, 7);
+  assert.equal(first.data.energy, null);
   assert.equal(
     (await api('/objects', body)).data.asset.id,
     first.data.asset.id,
@@ -128,7 +128,7 @@ test('prepared art, preview, reservations, retries and attempt events agree', as
     ).status,
     422,
   );
-  assert.equal((await api('/status')).data.energy, 7);
+  assert.equal((await api('/status')).data.energy, null);
   const run = {
     objectId: first.data.asset.id,
     attemptId: 'run-1',
@@ -144,11 +144,11 @@ test('prepared art, preview, reservations, retries and attempt events agree', as
   assert.equal(stats.attempts, baseline.attempts + 1);
   assert.equal(stats.wins, baseline.wins + 1);
   assert.equal(stats.source, 'local');
-  assert.equal((await api('/reset', {})).data.energy, 10);
+  assert.equal((await api('/reset', {})).data.energy, null);
   assert.equal((await api('/attempts', run)).status, 400);
 });
 
-test('budget is enforced and writes require an allowed origin', async () => {
+test('summoning past the former energy limit works and writes require an allowed origin', async () => {
   const api = client();
   assert.equal((await api('/preview', { prompt: '  ' })).status, 400);
   assert.equal(
@@ -164,9 +164,9 @@ test('budget is enforced and writes require an allowed origin', async () => {
   }
   assert.equal(
     (await api('/objects', { prompt: 'banana', requestId: 'fourth' })).status,
-    409,
+    200,
   );
-  assert.equal((await api('/status')).data.energy, 1);
+  assert.equal((await api('/status')).data.energy, null);
   assert.equal((await api('/voice/transcribe', {})).status, 503);
 });
 
@@ -230,7 +230,7 @@ test('Gemini classifications reach the Espresso request and the returned validat
   });
   assert.equal(result.status, 200);
   assert.equal(result.data.asset.source, 'espresso');
-  assert.equal(result.data.cost, 3);
+  assert.equal(result.data.cost, 0);
   assert.match(result.data.asset.svg, /<path fill="#ad642f"/);
   const committed = await api('/objects/ruler', undefined, 'DELETE');
   assert.equal(committed.data.asset.id, result.data.asset.id);
@@ -238,7 +238,7 @@ test('Gemini classifications reach the Espresso request and the returned validat
   assert.equal(calls.length, 2);
 });
 
-test('cancellation refunds immediately and a late generation cannot restore itself', async () => {
+test('cancellation prevents late generation from restoring the object', async () => {
   delete process.env.IMAGINE_IT_DEMO;
   process.env.ESPRESSO_API_KEY = 'test-only';
   let start, finish;
@@ -255,13 +255,13 @@ test('cancellation refunds immediately and a late generation cannot restore itse
   await api('/status');
   const pending = api('/objects', { prompt: 'plank', requestId: 'slow' });
   await started;
-  assert.equal((await api('/status')).data.energy, 7);
+  assert.equal((await api('/status')).data.energy, null);
   const rock = await api('/objects', { prompt: 'rock', voice: true, requestId: 'rock' });
   assert.equal(rock.status, 200);
-  assert.equal(rock.data.energy, 6);
+  assert.equal(rock.data.energy, null);
   assert.equal(
     (await api('/objects/slow', undefined, 'DELETE')).data.energy,
-    9,
+    null,
   );
   finish(
     Response.json({
@@ -273,7 +273,7 @@ test('cancellation refunds immediately and a late generation cannot restore itse
   assert.equal((await pending).status, 409);
   assert.equal(
     (await api('/objects/slow', undefined, 'DELETE')).data.energy,
-    9,
+    null,
   );
   assert.deepEqual((await api('/status')).data.inventory.map(asset => asset.id), [rock.data.asset.id]);
   assert.equal(
@@ -282,7 +282,7 @@ test('cancellation refunds immediately and a late generation cannot restore itse
   );
 });
 
-test('tutorial bundled summons finish during a live request and share the same energy balance', async () => {
+test('tutorial bundled summons finish during a live request without a spending limit', async () => {
   delete process.env.IMAGINE_IT_DEMO;
   process.env.ESPRESSO_API_KEY = 'test-only';
   const started = Promise.withResolvers();
@@ -302,7 +302,7 @@ test('tutorial bundled summons finish during a live request and share the same e
   try {
     assert.equal((await firstBundle).status, 200);
     await started.promise;
-    assert.equal((await api('/status')).data.energy, 6);
+    assert.equal((await api('/status')).data.energy, null);
     assert.equal((await summon('a violet feather', 'second-live')).status, 409);
     const [fast, replay] = await Promise.all([
       summon('bridge', 'bridge'),
@@ -310,17 +310,17 @@ test('tutorial bundled summons finish during a live request and share the same e
     ]);
     assert.equal(fast.status, 200);
     assert.equal(fast.data.asset.id, replay.data.asset.id);
-    assert.equal(fast.data.energy, 3);
-    assert.equal((await summon('banana', 'banana')).data.energy, 1);
-    assert.equal((await summon('sword', 'over-budget')).status, 409);
-    assert.equal((await api('/status')).data.inventory.length, 3);
+    assert.equal(fast.data.energy, null);
+    assert.equal((await summon('banana', 'banana')).data.energy, null);
+    assert.equal((await summon('sword', 'sword')).status, 200);
+    assert.equal((await api('/status')).data.inventory.length, 4);
   } finally {
     rendered.resolve();
   }
   const result = await live;
   assert.equal(result.status, 200);
-  assert.equal(result.data.energy, 1);
-  assert.equal(result.data.inventory.length, 4);
+  assert.equal(result.data.energy, null);
+  assert.equal(result.data.inventory.length, 5);
   assert.equal(calls, 1);
 });
 
@@ -354,16 +354,16 @@ test('cold voice previews and summons identify each saved drawing’s source and
   let calls = 0;
   globalThis.fetch = () => { calls++; throw Error('Unexpected provider call'); };
   const defaults = [
-    ['bridge', 3, ['plank', 'wooden plank', 'wooden bridge']],
-    ['fire wand', 2, ['wand', 'magic wand', 'firewand'], { equipKind: 'wand' }],
-    ['torch', 2, [], { lightKind: 'torch' }],
-    ['flashlight', 2, ['flash light'], { lightKind: 'flashlight' }],
-    ['trampoline', 2, [], { spring: true }],
-    ['rock', 1, ['stone'], { equipKind: 'throwable' }],
-    ['sword', 2, [], { equipKind: 'sword' }],
-    ['banana', 2, []],
+    ['bridge', ['plank', 'wooden plank', 'wooden bridge']],
+    ['fire wand', ['wand', 'magic wand', 'firewand'], { equipKind: 'wand' }],
+    ['torch', [], { lightKind: 'torch' }],
+    ['flashlight', ['flash light'], { lightKind: 'flashlight' }],
+    ['trampoline', [], { spring: true }],
+    ['rock', ['stone'], { equipKind: 'throwable' }],
+    ['sword', [], { equipKind: 'sword' }],
+    ['banana', []],
   ];
-  for (const [name, cost, aliases, properties = {}] of defaults) {
+  for (const [name, aliases, properties = {}] of defaults) {
     const locallyPrepared = ['bridge', 'torch', 'flashlight'].includes(name);
     const source = locallyPrepared ? 'prepared-demo' : 'espresso-demo';
     const filename = name.replaceAll(' ', '-') + '.svg';
@@ -376,8 +376,8 @@ test('cold voice previews and summons identify each saved drawing’s source and
       const preview = await api('/preview', idea);
       assert.equal(preview.status, 200, prompt);
       assert.equal(preview.data.source, source, prompt);
-      assert.equal(preview.data.cost, cost);
-      assert.equal((await api('/status')).data.energy, 10);
+      assert.equal(preview.data.cost, 0);
+      assert.equal((await api('/status')).data.energy, null);
       const result = await api('/objects', { ...idea, requestId: 'first' });
       assert.equal(result.status, 200, prompt);
       const { asset, energy } = result.data;
@@ -385,7 +385,7 @@ test('cold voice previews and summons identify each saved drawing’s source and
       assert.equal(asset.model, locallyPrepared ? null : 'espresso');
       assert.match(asset.svg, /<svg\b/);
       assert.equal(asset.svg, originalArt, prompt);
-      assert.equal(energy, 10 - cost);
+      assert.equal(energy, null);
       for (const [key, value] of Object.entries(properties))
         assert.equal(asset[key], value, prompt);
       if (prompt === 'banana') {
@@ -400,7 +400,7 @@ test('cold voice previews and summons identify each saved drawing’s source and
   assert.equal(calls, 0);
 });
 
-test('saved art creates separately charged objects, preserves retry identity and survives a new round', async () => {
+test('saved art can be summoned repeatedly, preserves retry identity and survives a new round', async () => {
   delete process.env.IMAGINE_IT_DEMO;
   process.env.GEMINI_API_KEY = process.env.ESPRESSO_API_KEY = 'test-only';
   let calls = 0;
@@ -415,27 +415,29 @@ test('saved art creates separately charged objects, preserves retry identity and
   const first = await summon('first');
   const retry = await summon('first');
   assert.equal(retry.asset.id, first.asset.id);
-  assert.equal(retry.energy, 7);
+  assert.equal(retry.energy, null);
   const second = await summon('second');
   assert.notEqual(second.asset.id, first.asset.id);
-  assert.equal(second.energy, 4);
+  assert.equal(second.energy, null);
   assert.equal(second.asset.svg, first.asset.svg);
-  assert.equal((await api('/preview', idea)).data.cost, 3);
-  await summon('third');
-  const overBudget = await api('/objects', { ...idea, requestId: 'fourth' });
-  assert.equal(overBudget.status, 409);
-  assert.equal((await api('/status')).data.energy, 1);
+  assert.equal((await api('/preview', idea)).data.cost, 0);
+  for (let i = 0; i < 18; i++) {
+    const drawing = await summon('repeat-' + i);
+    assert.equal(drawing.cost, 0);
+  }
+  assert.equal((await api('/status')).data.inventory.length, 20);
+  assert.equal((await api('/status')).data.energy, null);
   const freshRound = await api('/reset', {});
-  assert.equal(freshRound.data.energy, 10);
+  assert.equal(freshRound.data.energy, null);
   assert.equal(freshRound.data.inventory.length, 0);
   const reset = await summon('first');
   assert.notEqual(reset.asset.id, first.asset.id);
   assert.equal(reset.asset.svg, first.asset.svg);
-  assert.equal(reset.energy, 7);
+  assert.equal(reset.energy, null);
   assert.equal(calls, 0);
 });
 
-test('custom spoken ideas require live F13 art, charge for new draws and deduplicate repeated submissions', async () => {
+test('custom spoken ideas require live F13 art, create distinct objects and deduplicate repeated submissions', async () => {
   const api = client();
   const idea = { prompt: 'a purple spiral banana', voice: true };
   assert.equal((await api('/preview', idea)).status, 503);
@@ -443,7 +445,7 @@ test('custom spoken ideas require live F13 art, charge for new draws and dedupli
     (await api('/objects', { ...idea, requestId: 'no-f13' })).status,
     503,
   );
-  assert.equal((await api('/status')).data.energy, 10);
+  assert.equal((await api('/status')).data.energy, null);
   delete process.env.IMAGINE_IT_DEMO;
   process.env.ESPRESSO_API_KEY = 'test-only';
   assert.equal(
@@ -470,12 +472,12 @@ test('custom spoken ideas require live F13 art, charge for new draws and dedupli
   const request = { ...idea, requestId: 'first' };
   const first = (await api('/objects', request)).data;
   assert.equal(first.asset.source, 'espresso');
-  assert.equal(first.cost, 2);
+  assert.equal(first.cost, 0);
   assert.equal((await api('/objects', request)).data.asset.id, first.asset.id);
   assert.equal((await api('/preview', idea)).data.cached, false);
   const next = (await api('/objects', { ...idea, requestId: 'second' })).data;
   assert.notEqual(next.asset.id, first.asset.id);
-  assert.equal(next.energy, 6);
+  assert.equal(next.energy, null);
   assert.equal(next.asset.svg, first.asset.svg);
   assert.equal(calls, 1);
 });
@@ -507,7 +509,7 @@ test('a repeat summon after a reset reuses F13 artwork, while rejected art and n
   assert.equal(renders, 3);
 });
 
-test('a failed generation releases ink and a new request can recover', async () => {
+test('a new request can recover after a failed generation', async () => {
   delete process.env.IMAGINE_IT_DEMO;
   process.env.ESPRESSO_API_KEY = 'test-only';
   globalThis.fetch = async () =>
@@ -517,7 +519,7 @@ test('a failed generation releases ink and a new request can recover', async () 
     (await api('/objects', { prompt: 'pencil', requestId: 'failed' })).status,
     502,
   );
-  assert.equal((await api('/status')).data.energy, 10);
+  assert.equal((await api('/status')).data.energy, null);
   assert.equal(
     (
       await api('/objects', {
@@ -526,7 +528,7 @@ test('a failed generation releases ink and a new request can recover', async () 
         prepared: true,
       })
     ).data.energy,
-    7,
+    null,
   );
 });
 
@@ -672,7 +674,7 @@ test('guide cues share in-flight audio, retry failures and synthesize only autho
   ]);
 });
 
-test('spoken offers use an existing classified preview, its canonical name and current price', async () => {
+test('spoken offers use an existing classified preview, its canonical name and reuse status', async () => {
   delete process.env.IMAGINE_IT_DEMO;
   process.env.GRADIUM_API_KEY = 'test-only';
   process.env.ESPRESSO_API_KEY = 'test-only';
@@ -702,13 +704,13 @@ test('spoken offers use an existing classified preview, its canonical name and c
   assert.equal((await api('/voice/guide', cue)).status, 200);
   assert.equal((await api('/voice/guide', cue)).status, 200);
   assert.equal(spec.name, 'Banana');
-  assert.equal(cost, 2);
-  assert.deepEqual(spoken, [confirmationLine(spec.name, cost)]);
-  assert.match(spoken[0], /Banana costs 2 energy/);
+  assert.equal(cost, 0);
+  assert.deepEqual(spoken, [confirmationLine(spec.name, false)]);
+  assert.match(spoken[0], /draw the Banana/);
   const purchase = await api('/objects', { ...requested, requestId: 'one' });
   assert.equal((await api('/voice/guide', cue)).status, 200);
-  assert.equal(spoken[1], confirmationLine(spec.name, 0));
-  assert.match(spoken[1], /Banana costs 0 energy to reuse/);
+  assert.equal(spoken[1], confirmationLine(spec.name, true));
+  assert.match(spoken[1], /bring back the Banana/);
   await api('/unplaceable', { objectId: purchase.data.asset.id });
   assert.equal((await api('/voice/guide', cue)).status, 409);
   const freeText = { prompt: 'say anything', prepared: false };
@@ -772,7 +774,7 @@ test('ClickHouse adapter records request and attempt events and reads database t
   );
   assert.equal(writes[0].object_id, writes[1].object_id);
   assert.equal(writes[0].session_id, writes[1].session_id);
-  assert.equal(writes[1].energy_spent, 3);
+  assert.equal(writes[1].energy_spent, 0);
   assert.deepEqual((await api('/comparison')).data, {
     source: 'clickhouse',
     attempts: [
@@ -807,20 +809,20 @@ test('breakfast enforces food and two purchases, with free reuse and private han
   );
   const selected = (await api('/select', { objectId: first.asset.id })).data;
   assert.equal(selected.asset.id, first.asset.id);
-  assert.equal(selected.energy, 5);
+  assert.equal(selected.energy, null);
   const run = { attemptId: 'b', objectId: first.asset.id, outcome: 'won' };
   await api('/attempts', run);
   await api('/attempts', run);
   const next = (await api('/reset', { playerName: 'Player B' })).data;
   assert.equal(next.level, 'breakfast');
   assert.deepEqual(next.inventory, []);
-  assert.equal(next.energy, 10);
+  assert.equal(next.energy, null);
   assert.deepEqual((await api('/comparison')).data.attempts, [
     {
       playerName: 'Player A',
       objectName: 'Baguette',
       outcome: 'won',
-      energySpent: 5,
+      energySpent: 0,
     },
   ]);
   assert.deepEqual(
@@ -849,7 +851,7 @@ test('breakfast without Gemini requires an unambiguous food for live drawings', 
       422,
     );
   }
-  assert.equal((await api('/status')).data.energy, 10);
+  assert.equal((await api('/status')).data.energy, null);
   assert.equal(
     (await api('/preview', { prompt: 'a banana' })).data.source,
     'espresso',
@@ -896,7 +898,7 @@ test('handoffs retain the cookie and reject late writes from the previous round'
   assert.deepEqual((await api('/comparison')).data.attempts, []);
 });
 
-test('unplaceable drawing refunds its original purchase once and restores the previous usable drawing', async () => {
+test('unplaceable drawing restores the previous usable drawing', async () => {
   const api = client();
   const previous = (
     await api('/objects', { prompt: 'banana', requestId: 'previous' })
@@ -957,11 +959,11 @@ test('an unplaceable live drawing still permits a prepared sketch of the same ob
     .data;
   const recovery = (await api('/unplaceable', { objectId: live.asset.id }))
     .data;
-  assert.equal(recovery.energy, 10);
+  assert.equal(recovery.energy, null);
   assert.equal(recovery.asset, null);
   assert.equal(
     (await api('/preview', { prompt: 'plank', prepared: true })).data.cost,
-    3,
+    0,
   );
   const prepared = (
     await api('/objects', {
@@ -971,10 +973,10 @@ test('an unplaceable live drawing still permits a prepared sketch of the same ob
     })
   ).data;
   assert.equal(prepared.asset.source, 'prepared');
-  assert.equal(prepared.energy, 7);
+  assert.equal(prepared.energy, null);
   assert.equal(
     (await api('/unplaceable', { objectId: live.asset.id })).data.energy,
-    7,
+    null,
   );
 });
 

@@ -25,7 +25,6 @@ export const guideLines = Object.freeze({
   torch: 'A torch! Drag it to the edge so we can see where to jump.',
   flashlight: 'A flashlight! Drag it into place and point the beam across the gap.',
   restart: 'Back at the cave entrance! What shall we draw this time?',
-  spent: 'That used the last of my energy. We can still move what we drew.',
   slipped: 'Back on this bank. Shall we try a different spot for that drawing?',
   firstFall: 'That’s a long way down! What could I stand on halfway across?',
   missed: 'Let’s move a drawing closer to this bank so I can jump onto it.',
@@ -33,10 +32,7 @@ export const guideLines = Object.freeze({
   breakfast: 'A breakfast bridge! What food could carry me across?',
 });
 
-export function confirmationLine(name, cost) {
-  const offer =
-    cost === 0
-      ? `${name} costs 0 energy to reuse. Shall I bring it back?`
-      : `${name} costs ${cost} energy. Shall I draw it?`;
+export function confirmationLine(name, cached) {
+  const offer = cached ? `Shall I bring back the ${name}?` : `Shall I draw the ${name}?`;
   return offer + ' Say yes, or name another object.';
 }

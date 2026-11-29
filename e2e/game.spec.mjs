@@ -420,7 +420,7 @@ test('speech streams partial subtitles and automatically summons two distinct ph
     const asset = drawings.find((drawing) => drawing.prompt === body.prompt);
     if (!asset)
       return route.fulfill({ status: 400, json: { error: 'Unknown fixture' } });
-    await route.fulfill({ json: { asset, energy: 10 - requests.length * 2 } });
+    await route.fulfill({ json: { asset, energy: null } });
   });
   await openWorld(page);
   const pieces = page.locator('#game [data-role="object"]');
@@ -601,7 +601,7 @@ test('Vesper ignores background conversation, answers help, and clears the cave 
   const prompts = [];
   await page.route('**/api/objects', route => {
     prompts.push(route.request().postDataJSON().prompt);
-    return route.fulfill({ json: { asset, energy: 8 } });
+    return route.fulfill({ json: { asset, energy: null } });
   });
   await page.route('**/api/reset', async route => {
     const response = await route.fetch();
@@ -650,7 +650,7 @@ async function pendingDrawings(page, context) {
     json: { asset: {
       ...drawings[1], id, name: requests[index].prompt, prompt: requests[index].prompt,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 30"><ellipse cx="25" cy="15" rx="24" ry="14" fill="#edc95d"/></svg>',
-    }, energy: 6 },
+    }, energy: null },
   });
   return { voice, requests, queue, names, arrive };
 }
@@ -1438,7 +1438,7 @@ for (const weapon of combatDrawings) {
     const voice = await spokenInput(page);
     await page.route('**/api/objects', async (route) => {
       const body = route.request().postDataJSON();
-      if (body.prompt === weapon.name) return route.fulfill({ json: { asset: weapon, energy: 5 } });
+      if (body.prompt === weapon.name) return route.fulfill({ json: { asset: weapon, energy: null } });
       const response = await route.fetch({ postData: { ...body, voice: false, prepared: true } });
       await route.fulfill({ response });
     });
@@ -1641,7 +1641,7 @@ for (const kind of ['torch', 'flashlight']) {
         voice: true,
         prompt,
       });
-      await route.fulfill({ json: { asset, energy: 8 } });
+      await route.fulfill({ json: { asset, energy: null } });
     });
     await openWorld(page);
     await page.locator('#game').click({ position: { x: 70, y: 80 } });
@@ -1784,7 +1784,7 @@ for (const [name, file] of libraryDrawings) {
     await watchSavedArrival(page);
     const [response] = await Promise.all([
       page.waitForResponse(resp => new URL(resp.url()).pathname === '/api/objects'),
-      voice.say('spawn ' + name),
+      voice.say('spawn ' + (name === 'trampoline' ? 'trampling' : name)),
     ]);
     const result = await response.json();
     expect(response.ok(), result.error).toBe(true);
@@ -1909,7 +1909,7 @@ test('Vesper volunteers a crossing hint during a quiet stretch of play', async (
   const prompts = [];
   await page.route('**/api/objects', route => {
     prompts.push(route.request().postDataJSON().prompt);
-    return route.fulfill({ json: { asset: { ...drawings[0], id: 'suggested-plank', name: 'Plank' }, energy: 8 } });
+    return route.fulfill({ json: { asset: { ...drawings[0], id: 'suggested-plank', name: 'Plank' }, energy: null } });
   });
   await openWorld(page);
   await expect(page.locator('#caption')).toContainText('cross this abyss');

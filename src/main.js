@@ -548,7 +548,7 @@ async function addDrawing(asset, owner = round) {
     if (round !== owner) return;
     await api('unplaceable', { objectId: asset.id });
     throw Error(
-      'That shape could not be placed. Its energy was returned. Try another object.',
+      'That shape could not be placed. Try another object.',
     );
   }
 }
@@ -672,12 +672,10 @@ async function processDrawing(item) {
     if (!current()) return;
     item.phase = 'arriving';
     item.assetId = result.asset.id;
-    owner.energy = result.energy;
     const light = lightKind(result.asset);
     item.cue = light === 'none' ? 'ready' : light;
     if (/\bbanana\b/i.test(result.asset.name)) item.cue = 'bananaReady';
     if (equipKind(result.asset) !== 'none') item.cue = 'equip';
-    if (result.energy < 1) item.cue = 'spent';
     await addDrawing(result.asset, owner);
   } catch (error) {
     if (current()) {

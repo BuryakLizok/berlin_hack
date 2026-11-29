@@ -10,7 +10,7 @@
 
 ## Fast demo summons
 
-These eight named drawings ship with the game. Speech recognition still listens for your words, but a matching request skips both cloud classification and SVG generation. Each summon drops a separate physical piece from the crack and spends its usual energy. The wand, trampoline, sword, rock and banana are saved F13 outputs. The bridge, torch and flashlight are locally illustrated SVGs. A custom description such as “a purple banana with golden stripes” requests a new F13 drawing.
+These eight named drawings ship with the game. If speech recognition hears “spawn a trampling,” Vesper summons the saved trampoline. Speech recognition still listens for your words, but a matching request skips both cloud classification and SVG generation. Each summon drops a separate physical piece from the crack. The wand, trampoline, sword, rock and banana are saved F13 outputs. The bridge, torch and flashlight are locally illustrated SVGs. A custom description such as “a purple banana with golden stripes” requests a new F13 drawing.
 
 | Say | Show the judges |
 | --- | --- |
@@ -23,7 +23,7 @@ These eight named drawings ship with the game. Speech recognition still listens 
 | “Spawn a rock” | Equip, aim and press **F** to throw. Pick up the same rock to throw it again. |
 | “Spawn a banana” | Grab one end to swing the curved prop, then hold **H** for one second to pin it as a small foothold. |
 
-For one short run, summon a torch, bridge and fire wand. They cost seven of the ten starting energy. Say “new round” to refill before showing the other objects.
+For one short run, summon a torch, bridge and fire wand. Continue summoning the other objects in the same round.
 
 ## Artwork check
 

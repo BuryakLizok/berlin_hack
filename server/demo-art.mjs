@@ -4,7 +4,7 @@ import { localSpec } from './catalog.mjs';
 import { equipKind, isTrampoline } from '../shared/object-properties.js';
 import { lightKind } from '../shared/light-kind.js';
 
-// Exact names only: "a blue banana" is a new drawing request.
+// Match the whole object label so descriptions such as "a blue banana" get new art.
 const names = new Map();
 const illustratedLocally = new Set(['bridge', 'torch', 'flashlight']);
 for (const [name] of demoNames) {

@@ -16,7 +16,7 @@ test('an equipped sword keeps its original size through turns, drops with Q, and
   let inventory = [drawing];
   let canDiscard = false;
   let discardRequests = 0;
-  const round = { roundId: 'carry-test', providers: {}, energy: 8 };
+  const round = { roundId: 'carry-test', providers: {}, energy: null };
   await page.route('**/api/status', (route) => route.fulfill({ json: { ...round, inventory } }));
   await page.route('**/api/objects/discard', async (route) => {
     discardRequests++;
@@ -90,7 +90,7 @@ test('the upright sword stays outside the cavern wall while walking and changing
   const bar = { ...drawing, id: 'bar', name: 'iron sword',
     svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10"><rect width="100" height="10"/></svg>' };
   await page.route('**/api/status', (route) => route.fulfill({ json: {
-    roundId: 'wall-test', providers: {}, energy: 8, inventory: [bar],
+    roundId: 'wall-test', providers: {}, energy: null, inventory: [bar],
   } }));
   await page.goto('/');
   const game = page.locator('#game');

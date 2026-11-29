@@ -1,6 +1,6 @@
 # Dream Knight
 
-**Your imagination is your inventory.** I’m Liza, building a browser puzzle game for the F13 track. A player speaks or types an everyday object, receives an F13 drawing of it, then places and rotates that drawing to help Milo cross a gap. My judges’ conversation confirmed interest in the idea and in individual vector modules. This document records the original scope. The [README](../../README.md) records the implemented game and verification results.
+**Your imagination is your inventory.** I’m Liza, building a browser puzzle game for the F13 track. A player speaks or types an everyday object, receives an F13 drawing of it, then places and rotates that drawing to help Milo cross a gap. My judges’ conversation confirmed interest in the idea and in individual vector modules. This document records the original scope, including the early energy-budget design. In the playable build, every summon is free. The [README](../../README.md) records the implemented game and verification results.
 
 ![Early concept board showing a banana bridge, a cat rescue and a wobbly tower](concept-board.png)
 

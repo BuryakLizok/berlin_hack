@@ -97,7 +97,7 @@ const drawings = [
   },
 ];
 
-export const costs = { small: 1, medium: 2, long: 3 };
+export const sizeClasses = ['small', 'medium', 'long'];
 export const categories = [
   'food',
   'tool',
@@ -120,7 +120,7 @@ export const materials = [
 export const findPrepared = (prompt) =>
   drawings.find((drawing) => drawing.pattern.test(prompt));
 
-// Unambiguous gameplay props can be priced and sent straight to Espresso.
+// Unambiguous gameplay props can be sent straight to Espresso.
 const commonProps = new Map([
   ['wand', ['wood', 'medium']], ['magic wand', ['wood', 'medium']], ['fire wand', ['wood', 'medium']],
   ['sword', ['metal', 'medium']], ['rock', ['stone', 'small']],

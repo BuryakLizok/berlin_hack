@@ -9,7 +9,6 @@ import { createAnalytics } from './analytics.mjs';
 import { attachStreamProxy } from './voice-stream.mjs';
 import { confirmationLine, guideLines } from './guide-lines.mjs';
 import {
-  costs,
   findPrepared,
   isCommonProp,
   GameError,
@@ -26,7 +25,6 @@ import {
   transcribe,
 } from './providers.mjs';
 
-const maxEnergy = 10;
 const levels = {
   tutorial: { maxObjects: null },
   breakfast: { maxObjects: 2 },
@@ -61,7 +59,7 @@ async function speakGuide(session, body) {
         (key) => !['cue', 'prompt', 'prepared'].includes(key),
       )
     )
-      throw new GameError(400, 'Use the name and energy from your preview.');
+      throw new GameError(400, 'Use the object from your preview.');
     const key = cacheKey(validatePrompt(body.prompt), preparedMode(body));
     const pending = session.previews.get(key);
     if (!pending) throw new GameError(409, 'Preview this drawing first.');
@@ -73,8 +71,7 @@ async function speakGuide(session, body) {
         422,
         'Choose the short confirmation for an unclassified idea.',
       );
-    const { cost } = priceFor(session, key, result.cost);
-    const line = confirmationLine(result.spec.name, cost);
+    const line = confirmationLine(result.spec.name, session.drawings.has(key));
     if (!confirmationAudio.has(line) && confirmationAudio.size >= 12)
       confirmationAudio.delete(confirmationAudio.keys().next().value);
     return cachedSpeech(confirmationAudio, line);
@@ -139,16 +136,14 @@ function limitWrites(ip) {
     );
 }
 
-function cancel(entry, session) {
+function cancel(entry) {
   if (entry.state !== 'pending') return;
   entry.state = 'cancelled';
-  session.energy += entry.reserved;
-  entry.reserved = 0;
   entry.controller.abort();
 }
 
 function closeSession(session) {
-  for (const entry of session.requests.values()) cancel(entry, session);
+  for (const entry of session.requests.values()) cancel(entry);
   session.closeVoice?.();
   sessions.delete(session.id);
 }
@@ -167,7 +162,6 @@ function newRound(
     level,
     playerName,
     lastSeen: Date.now(),
-    energy: maxEnergy,
     asset: null,
     artwork,
     requests: new Map(),
@@ -177,7 +171,7 @@ function newRound(
     drawings: new Map(),
     rejected: new Map(),
     voiceReplies: new Set(),
-    discarded: new Map(),
+    discarded: new Set(),
   };
   sessions.set(id, session);
   return session;
@@ -215,8 +209,8 @@ function status(session) {
     playerName: session.playerName,
     inventory: inventory(session),
     maxObjects: levels[session.level].maxObjects,
-    energy: session.energy,
-    maxEnergy,
+    energy: null,
+    maxEnergy: null,
     asset: session.asset,
     providers: providerConfig(),
   };
@@ -282,11 +276,6 @@ function rememberArtwork(cache, key, spec, drawing) {
   cache.set(key, { drawing, spec, bytes });
 }
 
-function priceFor(session, key, cost) {
-  const cached = session.drawings.has(key);
-  return { cached, cost: cached ? 0 : cost };
-}
-
 function checkPlaceable(session, key) {
   if (session.rejected.has(key)) {
     throw new GameError(
@@ -324,7 +313,7 @@ function preview(session, prompt, prepared, key = cacheKey(prompt, prepared), de
     const source = prepared
       ? (findPrepared(prompt).provenance?.source ?? 'prepared')
       : demo?.source ?? 'espresso';
-    return { spec, cost: costs[spec.sizeClass], source };
+    return { spec, cost: 0, source };
   })().catch((error) => {
     session.previews.delete(key);
     throw error;
@@ -352,8 +341,7 @@ function event(session, kind, eventId, asset, outcome = '') {
     group_id: session.groupId,
     level: session.level,
     player_name: session.playerName,
-    energy_spent: [...session.assets.values()].reduce((sum, entry) => sum + entry.cost, 0)
-      + [...session.discarded.values()].reduce((sum, cost) => sum + cost, 0),
+    energy_spent: 0,
     kind,
     event_id: eventId,
     object_id: asset.id,
@@ -403,13 +391,12 @@ function generate(session, body) {
     key,
     tutorialBundle,
     state: 'pending',
-    reserved: 0,
     controller: new AbortController(),
   };
   session.requests.set(id, entry);
   entry.task = (async () => {
     checkSlots(session, key);
-    const { spec, cost, source } = await preview(
+    const { spec, source } = await preview(
       session,
       prompt,
       prepared,
@@ -424,13 +411,6 @@ function generate(session, body) {
       entry.state = 'ready';
       return { asset: cached, spec, cost: 0, cached: true };
     }
-    if (session.energy < cost)
-      throw new GameError(
-        409,
-        `That drawing needs ${cost} energy. You have ${session.energy} left. Say “new round” to refill it.`,
-      );
-    session.energy -= cost;
-    entry.reserved = cost;
     const example = prepared && findPrepared(prompt);
     const artKey = artworkKey(prompt);
     const prior = !prepared && session.artwork.get(artKey);
@@ -453,17 +433,14 @@ function generate(session, body) {
       ...drawing,
     };
     session.asset = asset;
-    session.assets.set(asset.id, { asset, cost, key });
+    session.assets.set(asset.id, { asset, key });
     session.drawings.set(key, asset);
     entry.state = 'ready';
-    entry.reserved = 0;
     event(session, 'request', id, asset);
-    return { asset, spec, cost, cached: false };
+    return { asset, spec, cost: 0, cached: false };
   })().catch((error) => {
     if (entry.state === 'cancelled')
-      throw new GameError(409, 'Drawing cancelled. No energy was spent.');
-    session.energy += entry.reserved;
-    entry.reserved = 0;
+      throw new GameError(409, 'Drawing cancelled.');
     entry.state = 'failed';
     throw error;
   });
@@ -479,7 +456,7 @@ function discardDrawing(session, objectId) {
   }
   session.assets.delete(id);
   session.drawings.delete(drawing.key);
-  session.discarded.set(id, drawing.cost);
+  session.discarded.add(id);
   for (const entry of session.requests.values()) {
     if (entry.key === drawing.key && entry.state === 'ready') {
       entry.state = 'discarded';
@@ -514,7 +491,6 @@ function rejectDrawing(session, objectId) {
   session.drawings.delete(drawing.key);
   session.rejected.set(drawing.key, id);
   if (drawing.asset.source === 'espresso') session.artwork.delete(artworkKey(drawing.asset.prompt));
-  session.energy += drawing.cost;
   for (const entry of session.requests.values()) {
     if (entry.key === drawing.key && entry.state === 'ready') {
       entry.state = 'unplaceable';
@@ -523,7 +499,7 @@ function rejectDrawing(session, objectId) {
   }
   if (session.asset?.id === id)
     session.asset = [...session.assets.values()].at(-1)?.asset ?? null;
-  return { ...status(session), refunded: drawing.cost };
+  return { ...status(session), refunded: 0 };
 }
 
 async function attempt(session, body) {
@@ -595,9 +571,9 @@ export async function handleApi(req, res) {
       );
       if (!entry)
         throw new GameError(404, 'This drawing request was not found.');
-      cancel(entry, session);
+      cancel(entry);
       const asset = entry.state === 'ready' ? (await entry.task).asset : undefined;
-      return json(res, 200, { state: entry.state, energy: session.energy, asset });
+      return json(res, 200, { state: entry.state, energy: null, asset });
     }
     if (method !== 'POST') throw new GameError(404, 'Route not found.');
     if (path.startsWith('/api/voice/') && path !== '/api/voice/intent' && !providerConfig().gradium)
@@ -642,14 +618,14 @@ export async function handleApi(req, res) {
       const result = await preview(session, prompt, prepared, key, demo);
       return json(res, 200, {
         ...result,
-        ...priceFor(session, key, result.cost),
+        cached: session.drawings.has(key),
       });
     }
     if (path === '/api/objects')
       return json(res, 200, {
         ...(await generate(session, body)),
         inventory: inventory(session),
-        energy: session.energy,
+        energy: null,
       });
     if (path === '/api/select') {
       const drawing = session.assets.get(validId(body.objectId));

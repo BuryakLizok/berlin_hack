@@ -10,7 +10,8 @@ test('production serves the game and a working prepared-object API on one origin
   const status = await request.get('/api/status');
   expect(status.ok()).toBeTruthy();
   const initial = await status.json();
-  expect(initial.energy).toBeGreaterThan(0);
+  expect(initial.energy).toBeNull();
+  expect(initial.maxEnergy).toBeNull();
   const id = 'e2e-idempotent';
   const body = { prompt: 'long baguette', requestId: id, prepared: true };
   const result = await request.post('/api/objects', { data: body });
@@ -23,7 +24,8 @@ test('production serves the game and a working prepared-object API on one origin
   expect(replay.ok()).toBeTruthy();
   expect((await replay.json()).asset.id).toBe(first.asset.id);
   const current = await (await request.get('/api/status')).json();
-  expect(current.energy).toBe(initial.energy - first.cost);
+  expect(first.cost).toBe(0);
+  expect(current.energy).toBeNull();
 });
 
 test('served build excludes local credentials and private event materials', async ({

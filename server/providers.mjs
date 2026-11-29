@@ -3,7 +3,7 @@ import { lightKind, lightKinds } from '../shared/light-kind.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   categories,
-  costs,
+  sizeClasses,
   GameError,
   materials,
   validatePrompt,
@@ -60,7 +60,7 @@ const objectSchema = {
     spring: { type: 'boolean' },
     equipKind: { type: 'string', enum: equipKinds },
     material: { type: 'string', enum: materials },
-    sizeClass: { type: 'string', enum: Object.keys(costs) },
+    sizeClass: { type: 'string', enum: sizeClasses },
   },
 };
 
@@ -123,7 +123,7 @@ export async function interpret(prompt) {
     !lightKinds.includes(value.lightKind) ||
     !categories.includes(value.category) ||
     !materials.includes(value.material) ||
-    !Object.hasOwn(costs, value.sizeClass)
+    !sizeClasses.includes(value.sizeClass)
   ) {
     throw new GameError(
       502,

@@ -1,4 +1,4 @@
-import { demoArt } from './demo-art.mjs';
+import { correctedDemoName, demoName } from '../shared/demo-names.js';
 import { GameError } from './catalog.mjs';
 import { guideLines } from './guide-lines.mjs';
 
@@ -24,11 +24,11 @@ export async function voiceIntent(transcript, interpret) {
   if (social.test(words) || (!words && addressed))
     return { intent: 'reply', cue: 'hello', reply: guideLines.hello };
   const object = request.exec(words)?.[1] || want.exec(words)?.[1];
-  const summon = name => ({ intent: 'summon', prompt: trim(name).slice(0, 100) });
+  const summon = name => ({ intent: 'summon', prompt: correctedDemoName(trim(name)) ?? trim(name).slice(0, 100) });
   if (object && !subject.test(object) && !/^(?:to|sure|sense|it|way|a decision|up|out|laugh|smile|happy|fun of)\b/i.test(object) &&
-      (demoArt(object) || commonObject.test(object) || /\b(?:draw|summon|spawn|create|conjure|generate|make (?:me|us))\b/i.test(words)))
+      (demoName(object) || commonObject.test(object) || /\b(?:draw|summon|spawn|create|conjure|generate|make (?:me|us))\b/i.test(words)))
     return summon(object);
-  if (demoArt(words) || commonObject.test(words)) return summon(words);
+  if (demoName(words) || commonObject.test(words)) return summon(words);
   if (/^(?:what (?:do (?:you|we) need|should (?:we|i) (?:do|spawn|draw))|any hints|give me a hint|how do i play)$/i.test(words))
     return { intent: 'reply', cue: 'help', reply: guideLines.help };
   const result = interpret ? await interpret(text).catch(() => null) : null;
