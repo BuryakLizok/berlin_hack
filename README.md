@@ -6,7 +6,7 @@
 [![Event · Big Berlin Hack](https://img.shields.io/badge/EVENT-Big_Berlin_Hack-f2ce8d?style=flat-square&labelColor=44362b)](HACKATHON.md)
 [![Track · F13 Espresso](https://img.shields.io/badge/TRACK-F13_Espresso-c3aff5?style=flat-square&labelColor=352d49)](docs/dream-knight/DEMO.md)
 
-[![Vesper fires his wand while crossing a summoned bridge in the Lantern Hollow](docs/dream-knight/screenshots/bridge-and-fireball.jpg)](https://play-dream-knight.onrender.com/)
+[![A summoned bridge drops from the ceiling. Vesper crosses the abyss and fires his wand at the beetle.](docs/dream-knight/screenshots/gameplay.gif)](https://play-dream-knight.onrender.com/)
 
 I’m Liza. I built Dream Knight solo for the F13 track at BIG BERLIN HACK. I wanted the shape you ask for to matter. A drawing has weight, pivots where you grab it, and can become the surface that carries you across.
 
