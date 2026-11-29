@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { loadEnvironment } from './environment.mjs';
 
 loadEnvironment();
-const { handleApi } = await import('../server/index.mjs');
+const { handleApi, attachVoiceStream } = await import('../server/index.mjs');
 const root = fileURLToPath(new URL('../dist', import.meta.url));
 if (!existsSync(resolve(root, 'index.html')))
   throw new Error('Build the game with npm run build first.');
@@ -60,6 +60,7 @@ const server = createServer(async (req, res) => {
 });
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 4173);
+attachVoiceStream(server);
 server.listen(port, host, () =>
   console.log('Imagine It! listening at http://' + host + ':' + port),
 );

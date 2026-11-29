@@ -1,3 +1,5 @@
+import { equipKind, isTrampoline } from '../../shared/object-properties.js';
+import { lightKind } from '../../shared/light-kind.js';
 import Matter from 'matter-js';
 import decomp from 'poly-decomp';
 
@@ -197,6 +199,69 @@ export function collisionShapes(mask, width, height) {
   return approximateRaster(mask, width, height);
 }
 
+// Read the staff's long axis and compare its two ends in the actual vector raster.
+// The gem or flame usually has a broader silhouette or brighter chromatic detail.
+function wandGrip(mask, rgba, width, scale, origin) {
+  const pixels = [];
+  let xx = 0, xy = 0, yy = 0;
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue;
+    const x = (i % width + .5) * scale - origin.x;
+    const y = (Math.floor(i / width) + .5) * scale - origin.y;
+    const r = rgba[4 * i], g = rgba[4 * i + 1], b = rgba[4 * i + 2];
+    const high = Math.max(r, g, b), low = Math.min(r, g, b);
+    const color = (high - low) * high / 65025;
+    pixels.push({ x, y, color, r, g, b });
+    xx += x * x;
+    xy += x * y;
+    yy += y * y;
+  }
+  const angle = .5 * Math.atan2(2 * xy, xx - yy);
+  let ax = Math.cos(angle), ay = Math.sin(angle);
+  // Symmetric art follows the generator convention: tip right, or up for vertical art.
+  if (Math.abs(ay) > Math.abs(ax) && ay > 0) { ax = -ax; ay = -ay; }
+  let min = Infinity, max = -Infinity;
+  for (const p of pixels) {
+    p.along = ax * p.x + ay * p.y;
+    min = Math.min(min, p.along);
+    max = Math.max(max, p.along);
+  }
+  const ends = [[], []], shaft = [];
+  for (const p of pixels) {
+    p.u = (p.along - min) / (max - min || 1);
+    if (p.u < .3 || p.u > .7) ends[Number(p.u > .5)].push(p);
+    else if (p.u > .35 && p.u < .65) shaft.push(p);
+  }
+  // A small crystal can be much narrower than a wrapped wooden grip. Compare
+  // its palette to the middle of the shaft before using end thickness.
+  function percentile(values, fraction) {
+    values.sort((a, b) => a - b);
+    return values[Math.floor((values.length - 1) * fraction)] || 0;
+  }
+  const wood = ['r', 'g', 'b'].map(k => percentile(shaft.map(p => p[k]), .55));
+  const contrast = ends.map(end => percentile(end.map(p => {
+    const dr = p.r - wood[0], dg = p.g - wood[1], db = p.b - wood[2];
+    const hue = Math.max(dr, dg, db) - Math.min(dr, dg, db);
+    return hue + .5 * Math.max(0, .21 * dr + .72 * dg + .07 * db);
+  }), .85));
+  const area = ends.map(end => end.reduce((sum, p) => sum + 1 + 3 * p.color, 0));
+  const distinctColor = shaft.length && Math.max(...contrast) > 60 && Math.abs(contrast[0] - contrast[1]) > 36;
+  const reversed = distinctColor ? contrast[0] > contrast[1] : area[0] > area[1] * 1.18;
+  function pointAt(u) {
+    const target = reversed ? 1 - u : u;
+    const band = pixels.filter(p => Math.abs(p.u - target) <= .025);
+    const samples = band.length ? band : pixels;
+    const mid = samples.reduce((sum, p) => sum + (-ay * p.x + ax * p.y), 0) / samples.length;
+    let closest, best = Infinity;
+    for (const p of samples) {
+      const distance = ((p.u - target) * (max - min)) ** 2 + (-ay * p.x + ax * p.y - mid) ** 2;
+      if (distance < best) { best = distance; closest = p; }
+    }
+    return { x: closest.x, y: closest.y };
+  }
+  return { hilt: pointAt(.08), tip: pointAt(1) };
+}
+
 export async function makeModule(asset) {
   const root = new DOMParser().parseFromString(
     asset.svg,
@@ -207,14 +272,16 @@ export async function makeModule(asset) {
   const [w, h] = svgRasterSize(root);
   root.setAttribute('width', String(w));
   root.setAttribute('height', String(h));
-  const url = URL.createObjectURL(
+  // Only the collision sampler needs a small viewport. The stage keeps the
+  // supplied artwork at its native vector resolution, including fine strokes.
+  const sampleUrl = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(root)], {
       type: 'image/svg+xml',
     }),
   );
   try {
     const image = new Image();
-    image.src = url;
+    image.src = sampleUrl;
     await image.decode();
     const canvas = document.createElement('canvas');
     canvas.width = w;
@@ -240,9 +307,14 @@ export async function makeModule(asset) {
     if (right <= left || bottom <= top)
       throw new Error('The drawing has no visible silhouette.');
     const { shapes, geometry } = collisionShapes(mask, w, h);
-    const target =
-      { small: 150, medium: 272, long: 355 }[asset.sizeClass] || 272;
-    const scale = Math.min(target / (right - left), 164 / (bottom - top));
+    const equipment = equipKind(asset);
+    const weaponSpan = { sword: 80, wand: 65 }[equipment];
+    const width = right - left, height = bottom - top;
+    // Long, flat drawings reach both banks of the 248-unit gap with room to land.
+    const bridge = asset.sizeClass === 'long' && equipment === 'none' && lightKind(asset) === 'none' &&
+      !isTrampoline(asset) && width >= height * 3.2;
+    const target = bridge ? 336 : weaponSpan ?? ({ small: 42, medium: 54, long: 70 }[asset.sizeClass] ?? 54);
+    const scale = Math.min(target / width, (bridge ? 105 : weaponSpan ?? 46) / height);
     const options = {
       density: 0.0038,
       friction: 0.83,
@@ -260,13 +332,26 @@ export async function makeModule(asset) {
     });
     const body =
       parts.length === 1 ? parts[0] : Body.create({ ...options, parts });
+    if (parts.length > 1) {
+      // Matter sums moments about each strip's own center. Transfer them to
+      // the shared center so a finely divided bridge balances like one object.
+      const parallelAxis = parts.reduce((sum, part) => {
+        const dx = part.position.x - body.position.x;
+        const dy = part.position.y - body.position.y;
+        return sum + part.mass * (dx * dx + dy * dy);
+      }, 0);
+      Body.setInertia(body, body.inertia + 4 * parallelAxis);
+    }
     const origin = { ...body.position };
     return {
       body,
-      url,
+      url: URL.createObjectURL(
+        new Blob([asset.svg], { type: 'image/svg+xml' }),
+      ),
       width: w * scale,
       height: h * scale,
       origin,
+      wandGrip: equipKind(asset) === 'wand' ? wandGrip(mask, data, w, scale, origin) : null,
       geometry,
       bounds: {
         x: left * scale - origin.x,
@@ -275,8 +360,7 @@ export async function makeModule(asset) {
         height: (bottom - top) * scale,
       },
     };
-  } catch (err) {
-    URL.revokeObjectURL(url);
-    throw err;
+  } finally {
+    URL.revokeObjectURL(sampleUrl);
   }
 }

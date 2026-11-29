@@ -16,7 +16,8 @@ test('production serves the game and a working prepared-object API on one origin
   const result = await request.post('/api/objects', { data: body });
   expect(result.ok()).toBeTruthy();
   const first = await result.json();
-  expect(first.asset.source).toBe('prepared');
+  expect(first.asset.source).toBe('espresso-archive');
+  expect(first.asset.generationPrompt).toContain('scoring marks');
   expect(first.asset.svg).toContain('<svg');
   const replay = await request.post('/api/objects', { data: body });
   expect(replay.ok()).toBeTruthy();

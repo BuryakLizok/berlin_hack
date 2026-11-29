@@ -1,0 +1,11 @@
+{
+  "prompt": "A long golden baguette with five diagonal toasted scoring marks",
+  "spec": {
+    "name": "A long golden baguette with five diagonal toasted scoring marks",
+    "category": "food",
+    "material": "bread",
+    "sizeClass": "long",
+    "interpreter": "gemini-3.5-flash-lite"
+  },
+  "generationPrompt": "Draw one A long golden baguette with five diagonal toasted scoring marks, material bread. Player description: A long golden baguette with five diagonal toasted scoring marks. Preserve the object's recognizable silhouette, proportions, colors and distinctive visible markings. Show the single object itself in horizontal side view, at rest. Omit action trails, powers and imagined behavior. Flat illustrated cutout with a continuous silhouette, bold outline, transparent background, no shadows, labels, lettering or surrounding scenery. Fit the whole object tightly in the viewBox."
+}

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 export class GameError extends Error {
   constructor(status, message) {
     super(message);
@@ -8,6 +10,13 @@ export class GameError extends Error {
 const paper = (width, height, shapes) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><g stroke="#332d32" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${shapes}</g></svg>`;
 
+const baguetteRecord = JSON.parse(
+  readFileSync(
+    new URL('../docs/imagine-it/f13-baguette.json', import.meta.url),
+    'utf8',
+  ),
+);
+
 const drawings = [
   {
     name: 'Baguette',
@@ -15,10 +24,27 @@ const drawings = [
     material: 'bread',
     sizeClass: 'long',
     pattern: /\b(baguette|loaf|bread)\b/i,
+    svg: readFileSync(
+      new URL('../docs/imagine-it/f13-baguette.svg', import.meta.url),
+      'utf8',
+    ).trim(),
+    provenance: {
+      source: 'espresso-archive',
+      model: 'espresso',
+      generationPrompt: baguetteRecord.generationPrompt,
+      originalPrompt: baguetteRecord.prompt,
+    },
+  },
+  {
+    name: 'Breadstick',
+    category: 'food',
+    material: 'bread',
+    sizeClass: 'long',
+    pattern: /\b(breadstick|grissino|grissini)\b/i,
     svg: paper(
-      280,
-      48,
-      `<path fill="#e8a24c" d="M4 33Q8 13 48 10Q143 2 246 6Q275 7 276 21Q275 34 243 38L40 44Q8 45 4 33Z"/><path fill="#f8cc7c" stroke="none" d="M10 29Q28 13 59 13L241 9Q266 9 270 18Q238 13 197 16L46 22Q22 24 10 29Z"/><path fill="none" stroke="#b76a39" stroke-width="3" d="M54 13q-12 6-16 16m60-18q-14 8-18 17m61-19q-14 8-19 18m62-20q-16 9-20 18m62-18q-15 8-20 17"/> `,
+      272,
+      25,
+      `<path fill="#d99647" d="M3 13Q3 7 12 6L61 7Q98 7 130 4Q170 2 205 4L260 3Q269 3 269 10Q270 16 260 17L213 17Q175 16 129 19Q95 22 53 21L11 21Q3 20 3 13Z"/><path fill="none" stroke="#f8d694" stroke-width="3" d="M10 11q25-3 49 0m13 0q28 0 55-3m21-1q29-2 47 0m17 0 45-1"/><path fill="none" stroke="#b67a40" stroke-width="2" d="m31 17 9-1m51-2 8-1m45-1 9-1m41 1 7-1m36 0 8-1"/>`,
     ),
   },
   {
@@ -94,23 +120,50 @@ export const materials = [
 export const findPrepared = (prompt) =>
   drawings.find((drawing) => drawing.pattern.test(prompt));
 
-export function localSpec(prompt, prepared) {
+// Unambiguous gameplay props can be priced and sent straight to Espresso.
+const commonProps = new Map([
+  ['wand', ['wood', 'medium']], ['magic wand', ['wood', 'medium']], ['fire wand', ['wood', 'medium']],
+  ['sword', ['metal', 'medium']], ['rock', ['stone', 'small']],
+  ['torch', ['wood', 'medium']], ['flashlight', ['metal', 'medium']],
+  ['trampoline', ['rubber', 'medium']], ['bridge', ['wood', 'long']],
+]);
+const propFor = prompt => commonProps.get(prompt.toLowerCase().replace(/^(?:an?|the)\s+/, ''));
+export const isCommonProp = prompt => Boolean(propFor(prompt));
+
+export function localSpec(prompt, prepared, foodOnly = false) {
   const drawing = findPrepared(prompt);
+  if (foodOnly && !prepared) {
+    // A partial catalog match can describe something else, e.g. a banana toy.
+    const noun = prompt.replace(/^(?:a|an|the)\s+/i, '');
+    if (
+      drawing?.category !== 'food' ||
+      drawing.pattern.exec(noun)?.[0] !== noun
+    )
+      throw new GameError(
+        422,
+        'Food recognition is offline. Name a baguette, banana or breadstick, or choose a prepared example.',
+      );
+  }
   if (prepared && !drawing) {
     throw new GameError(
       422,
-      'The prepared sketchbook has a baguette, banana, guitar, plank and pencil. Pick one to play.',
+      'The prepared sketchbook has a baguette, banana, breadstick, guitar, plank and pencil. Pick one to play.',
     );
   }
   if (drawing) {
     const { name, category, material, sizeClass } = drawing;
     return { name, category, material, sizeClass, interpreter: 'local' };
   }
+  const prop = propFor(prompt);
+  if (prop) {
+    const [material, sizeClass] = prop;
+    return { name: prompt, category: 'other', material, sizeClass, interpreter: 'local' };
+  }
   return {
     name: prompt,
     category: 'other',
     material: 'other',
-    sizeClass: 'medium',
+    sizeClass: /\b(?:bridge|footbridge|gangplank)\b/i.test(prompt) ? 'long' : 'medium',
     interpreter: 'local',
   };
 }

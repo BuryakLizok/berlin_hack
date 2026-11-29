@@ -18,7 +18,8 @@ export default defineConfig({
       name: 'imagine-it-api',
       async configureServer(server) {
         loadEnvironment();
-        const { handleApi } = await import('./server/index.mjs');
+        const { handleApi, attachVoiceStream } = await import('./server/index.mjs');
+        if (server.httpServer) attachVoiceStream(server.httpServer);
         server.middlewares.use((req, res, next) => {
           if (!req.url?.startsWith('/api/')) return next();
           Promise.resolve(handleApi(req, res)).catch(next);

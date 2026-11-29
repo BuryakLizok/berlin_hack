@@ -1,41 +1,84 @@
+import { demoNames } from '../../shared/demo-names.js';
 import { icon } from './icons.js';
-import portrait from '../game/milo-portrait.svg';
-import baguette from './media/baguette.webp';
-import banana from './media/banana.webp';
-import guitar from './media/guitar.webp';
 
-function shelfItem(name, image) {
-  return `<button class="shelf-item" type="button" data-pick="${name}" aria-label="Try a ${name.toLowerCase()}"><img src="${image}" alt=""><b>${name}</b></button>`;
+const demoEffects = {
+  bridge: 'Cross gaps',
+  'fire wand': 'Cast fireballs',
+  trampoline: 'Bounce higher',
+  torch: 'Light nearby stone',
+  flashlight: 'Aim a beam',
+  sword: 'Strike up close',
+  rock: 'Throw and retrieve',
+  banana: 'Pin as foothold',
+};
+
+const previews = import.meta.glob('../../server/demo-art/*.svg', {
+  eager: true, query: '?url&no-inline', import: 'default',
+});
+function demoPreview(name) {
+  const filename = name.replaceAll(' ', '-');
+  return previews[`../../server/demo-art/${filename}.svg`];
 }
 
 export function layout() {
-  return `
-  <header class="mast"><div class="mast-inner">
-    <a href="#playground" class="brand" aria-label="Imagine It! playground"><span class="brand-mark">${icon('pencil', 26)}</span>Imagine It<span class="bang">!</span></a>
-    <nav aria-label="Game tools"><button id="help">${icon('book', 18)}<span>Field guide</span></button><i></i><button id="sound" aria-pressed="true">${icon('sound', 18)}<span>Sound on</span></button></nav>
-  </div></header>
-  <main id="playground">
-    <div class="intro">
-      <div class="level"><span class="level-number">${icon('flag', 14)} LEVEL 01</span><span class="dot"></span> MEADOWLANDS</div>
-      <h1>The Great Gap<span class="sunmarks" aria-hidden="true"><i></i><i></i><i></i></span></h1>
-      <p>Help Milo cross the river with an object from your imagination.</p>
+  return `<main id="stage" aria-label="The Lantern Hollow">
+    <div id="game" tabindex="0" role="group" aria-label="Lantern Hollow game world"></div>
+    <span id="rift-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
+    <aside id="drawing-queue" aria-label="Drawing queue" hidden>
+      <span class="queue-title">Drawing queue</span>
+      <ol aria-live="polite" aria-relevant="additions removals"></ol>
+    </aside>
+    <div id="restart-veil" aria-hidden="true"></div>
+    <div id="restart-ring" aria-hidden="true">
+      <svg viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="22" fill="#101b20" fill-opacity=".92" stroke="#53635e"/>
+        <circle id="restart-arc" cx="26" cy="26" r="22" pathLength="100" stroke="#f1cc8e"
+          stroke-width="3" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 26 26)"/>
+      </svg><kbd>R</kbd>
     </div>
-    <div class="desk"><section class="play-column" aria-label="Game board">
-      <div class="game-frame">
-        <div class="scene-wrap"><div id="game" tabindex="0" role="group" aria-label="Meadowlands puzzle board"></div><span class="scene-state" id="scene-state" role="status"><i></i> Build mode</span></div>
-        <div class="playbar"><div class="game-actions"><button type="button" class="action run" id="run">${icon('play', 15)} Run puzzle</button><button type="button" id="retry" class="quiet">${icon('reset', 16)} Reset</button></div><div class="turns"><button id="turn-left" aria-label="Rotate object left" title="Rotate left (Q)" disabled>${icon('rotate', 17)}</button><button id="turn-right" aria-label="Rotate object right" title="Rotate right (E)" disabled>${icon('rotate', 17)}</button></div></div>
-      </div>
-      <div class="milo-note"><span class="avatar" aria-hidden="true"><img src="${portrait}" alt=""></span><div><span class="small-label">MILO SAYS</span><p id="caption" aria-live="polite">“I can see the flag! Any ideas for a bridge?”</p></div></div>
-    </section>
-    <aside class="workshop" aria-labelledby="work-title">
-      <div class="work-head"><span class="tool-stamp">${icon('wand', 21)}</span><h2 id="work-title">Imagination Lab</h2></div>
-      <div class="work-body"><div class="energy-line"><span>${icon('energy', 15)} Energy</span><b id="energy">— / 10</b></div><div class="meter" id="meter" aria-hidden="true"></div>
-      <form id="idea-form"><label for="idea">What do you imagine?</label><div class="idea-wrap"><textarea id="idea" placeholder="A long, crusty baguette…" maxlength="100" rows="2" required></textarea><button type="button" id="mic" title="Record an idea" aria-label="Record an idea">${icon('mic', 17)}</button></div>
-      <div id="preview" hidden></div><button class="action create" id="create" type="submit">${icon('wand', 18)} <span>Imagine it!</span></button><button type="button" class="cancel" id="cancel" hidden>Cancel &amp; use idea shelf</button></form>
-      <div id="feedback" role="status"></div><details id="placed" hidden><summary id="active-name"></summary><p id="active-prompt"></p><p id="active-geometry"></p><label><input type="checkbox" id="show-outline"> Show collision outline</label></details>
-      <div class="shelf"><div class="shelf-heading"><span class="small-label">IDEA SHELF</span><span class="rule"></span></div><div class="shelf-items">${shelfItem('Baguette', baguette)}${shelfItem('Banana', banana)}${shelfItem('Guitar', guitar)}</div></div></div>
-    </aside></div>
-    <footer><div class="keys"><span>${icon('cursor', 14)} Drag to place</span><span><kbd>Q</kbd><kbd>E</kbd> Rotate</span><span><kbd>←</kbd><kbd>→</kbd> Move</span></div><button id="stats-button" class="stats-link">${icon('chart', 15)} Puzzle stats <span id="total-attempts"></span></button></footer>
-  </main>
-  <dialog id="panel"><button class="close" aria-label="Close dialog">${icon('x')}</button><div id="panel-inner"></div></dialog>`;
+    <button id="controls-toggle" type="button" popovertarget="controls-guide" aria-label="Controls">${icon('book', 15)} Controls <span aria-hidden="true">⌄</span></button>
+    <aside id="controls-guide" popover="auto" aria-label="Game controls">
+      <dl class="keyboard-guide">
+        <dt>Move / jump</dt><dd><kbd>←</kbd><kbd>→</kbd> / <kbd>↑</kbd> or <kbd>Space</kbd></dd>
+        <dt>Move drawing</dt><dd>Click and drag</dd>
+        <dt>Pin / release</dt><dd>Hold <kbd>H</kbd> 1 second</dd>
+        <dt>Equip / drop</dt><dd><kbd>E</kbd> / <kbd>Q</kbd></dd>
+        <dt>Use weapon</dt><dd>Aim, then <kbd>F</kbd></dd>
+        <dt>Mute microphone</dt><dd><kbd>M</kbd></dd>
+        <dt>Delete drawing</dt><dd>Select, hold <kbd>R</kbd> 1 second</dd>
+        <dt>Restart round</dt><dd>Deselect, hold <kbd>R</kbd> 2 seconds</dd>
+      </dl>
+      <dl class="touch-guide">
+        <dt>Move / jump</dt><dd>Tap the arrows</dd>
+        <dt>Move drawing</dt><dd>Touch and drag</dd>
+        <dt>Pin / release</dt><dd>Select, hold the pin for 1 second</dd>
+        <dt>Equip / drop</dt><dd>Tap the hand</dd>
+        <dt>Use weapon</dt><dd>Tap the attack button</dd>
+        <dt>Mute microphone</dt><dd>Tap <kbd>M</kbd></dd>
+        <dt>Restart round</dt><dd>Say “new round”</dd>
+      </dl>
+      <section class="summon-guide" aria-labelledby="summon-title">
+        <h2 id="summon-title">Ready to summon</h2>
+        <p>Say “spawn” and an item name.</p>
+        <dl class="item-effects">${demoNames.map(([name]) => `<dt><img src="${demoPreview(name)}" alt="" width="30" height="16">${name}</dt><dd>${demoEffects[name]}</dd>`).join('')}</dl>
+      </section>
+    </aside>
+    <div id="mic" role="status" aria-label="Voice status" data-state="loading" data-muted="false">
+      <span class="mic-muted" aria-hidden="true">${icon('micOff', 19)}<kbd>M</kbd></span>
+    </div>
+    <div class="voice">
+      <p id="player-caption" aria-label="Your words" aria-live="off" dir="auto"></p>
+      <p id="caption" aria-live="polite" aria-atomic="true"></p>
+      <button id="voice-start" type="button" hidden>Enable voice</button>
+    </div>
+    <div class="movement" role="group" aria-label="Movement controls">
+      <button id="move-left" type="button" aria-label="Move left">${icon('right', 20)}</button>
+      <button id="move-right" type="button" aria-label="Move right">${icon('right', 20)}</button>
+      <button id="touch-mute" type="button" aria-label="Mute microphone" aria-pressed="false">M</button>
+      <button id="touch-pin" type="button" disabled aria-label="Hold to pin drawing" aria-pressed="false">${icon('pin', 20)}</button>
+      <button id="grab" type="button" aria-label="Equip or drop a weapon">${icon('hand', 21)}</button>
+      <button id="touch-attack" type="button" data-role="equipment-action" hidden aria-label="Use equipped weapon">${icon('spark', 21)}</button>
+      <button id="jump" type="button" aria-label="Jump">${icon('right', 20)}</button>
+    </div>
+  </main>`;
 }

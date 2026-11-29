@@ -1,14 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 65">
-  <g stroke="#414139" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
-    <path d="m24 18-4-9" fill="none"/>
-    <circle cx="19" cy="7" r="4.8" fill="#ffc34c"/>
-    <path d="M6 39C4 23 16 13 34 12c17-1 29 5 32 19l2 8c1 11-7 19-18 21-10 3-23 3-32-1C11 57 7 50 6 39Z" fill="#f1ac36"/>
-    <path d="M10 33q1-12 17-16 15-4 27 1" fill="none" stroke="#ffda72" stroke-width="3.4"/>
-    <path d="M27 23q10-5 23-5c9 0 14 6 16 15l1 6q1 12-11 15l-17 3q-13 1-17-10l-2-9q-2-10 7-15Z" fill="#303e3c"/>
-    <path d="M25 27q7-6 19-7" stroke="#52605a" stroke-width="2" fill="none"/>
-    <path d="M36 31q4-1 5 4l1 5q1 4-2 5-4 1-5-4l-1-6q-1-3 2-4Z M54 28q3-1 4 3l1 5q1 4-2 5-3 0-4-4l-1-5q-1-3 2-4Z" fill="#a4e6cf" stroke="none"/>
-    <path d="M46 46q3 2 6-1" stroke="#a4e6cf" stroke-width="1.8" fill="none"/>
-    <path d="M6 35q5-2 8 3l2 8q0 5-4 7-6 1-8-7-3-9 2-11Z" fill="#ffcb55"/>
-    <path d="m8 39 2 7" stroke="#ffe096" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 74">
+  <defs>
+    <linearGradient id="vesper-chitin" x1=".3" x2=".8" y2="1">
+      <stop stop-color="#e6e4c9"/><stop offset=".6" stop-color="#bcc6b2"/><stop offset="1" stop-color="#728e89"/>
+    </linearGradient>
+  </defs>
+  <g data-gaze="profile" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Two long combs sweep back from the crown. -->
+    <g data-plume="far">
+      <path d="M46 32C41 19 29 7 15 2q5 8 12 12l-3-5 9 9-2-5q9 9 12 20Z" fill="#648482"/>
+      <path d="M18 4q18 10 27 27" fill="none" stroke="#acc0ae" stroke-width="1.5"/>
+    </g>
+    <g data-plume="near">
+      <path d="M35 35Q24 21 1 14q3 6 11 12l-1-4 8 7-1-4 9 7-1-4 7 9Z" fill="#819e96"/>
+      <path d="M3 16q17 6 30 18" fill="none" stroke="#d2ccac" stroke-width="1.6"/>
+    </g>
+    <!-- The temple sits in shadow. Only the forward-facing shell catches the light. -->
+    <path d="M17 39q4-14 20-17 17-4 32 4l-3 19-13 19-16 5-18-7-7 2 4-13-7 1Z" fill="#24474a" stroke="#152e34" stroke-width="2"/>
+    <path d="M16 43q12-17 31-17-15 7-21 20L13 56l7-11Z" fill="#527a74"/>
+    <path d="M28 36q16-18 37-12l12 5-7 11 1 5-6 9-11 15-3-12-11-4-8-8Z" fill="url(#vesper-chitin)" stroke="#213b3e" stroke-width="2"/>
+    <path d="m33 36 19-9 17 1-18 4-12 8Z" fill="#e0dfc4"/>
+    <path d="m45 44 23-10-6 8-12 6Z" fill="#253e40"/>
+    <path d="m50 44 13-6-4 5-8 3Z" fill="#f4be70"/>
+    <path d="m65 45-6 10-5 9 1-13Z" fill="#899e93"/>
+    <path d="m31 39 5 2 6 9-8-4Z" fill="#76928b"/>
+  </g>
+  <!-- Turn drawings share a neck pivot and the same narrow amber eye vents. -->
+  <g data-gaze="quarter" display="none" stroke-linejoin="round">
+    <g data-plume="near"><path d="M36 31Q21 11 4 7l8 10 7 3-2-4 15 16Z" fill="#9baea0" stroke="#345653" stroke-width="1.2"/></g>
+    <g data-plume="far"><path d="M46 28Q48 13 65 3l-3 7-6 4 2-1-9 16Z" fill="#9baea0" stroke="#345653" stroke-width="1.2"/></g>
+    <path d="M17 36q6-14 24-16l19 5 10 12-9 17-15 13-17-4-12-7-4 1 4-11-5 1Z" fill="#305155" stroke="#1d383e" stroke-width="2"/>
+    <path d="M24 33q16-15 36-8l12 7-4 14-11 14-9 9-4-10-14-8Z" fill="url(#vesper-chitin)" stroke="#233f42" stroke-width="2"/>
+    <path d="m27 35 17-8 14 1-17 5-9 7Z" fill="#e0dfc4"/>
+    <path d="m29 40 17 5-2 4-11-4Zm24 4 15-9-3 8-11 5Z" fill="#253e40"/>
+    <path d="m33 42 10 3-1 1Zm24 2 8-5-3 4-6 3Z" fill="#f4be70"/>
+    <path d="m50 40 2 11-4 14-2-9Z" fill="#839c92"/>
+  </g>
+  <g data-gaze="front" display="none" stroke-linejoin="round">
+    <g data-plume="near"><path d="M32 32Q19 12 4 4q2 7 10 15l-1-5 9 11-1-5 10 15Z" fill="#93aa9e" stroke="#355653" stroke-width="1.2"/><path d="M6 7q15 11 25 24" fill="none" stroke="#c3c9ad" stroke-width="1.4"/></g>
+    <g data-plume="far"><path d="M47 32Q58 13 76 4q-2 8-10 15l1-5-9 11 1-5-11 15Z" fill="#93aa9e" stroke="#355653" stroke-width="1.2"/><path d="M73 7Q59 18 49 30" fill="none" stroke="#c3c9ad" stroke-width="1.4"/></g>
+    <path d="M14 36q6-14 25-16 18 2 26 16l-3 14 4 9-12-3-15 12-14-12-11 3 3-11Z" fill="#305154" stroke="#19363a" stroke-width="2"/>
+    <path d="M18 32q8-10 21-9 14-1 22 9l-4 16-11 10-7 11-7-11-11-10Z" fill="url(#vesper-chitin)" stroke="#223e40" stroke-width="2"/>
+    <path d="m20 33 13-6 10-.4-15 6-4 5Z" fill="#e6e4cb"/>
+    <path d="m22 38 14 6-1 4-10-4Zm21 6 14-6-3 6-10 4Z" fill="#243d40"/>
+    <path d="m26 41 8 3.5-.5 1.4-5.7-2.3Zm19 3.5 8-3.5-1.8 2.6-5.7 2.3Z" fill="#f5c477"/>
+    <path d="m40 39 2 11-3 15-2-15Z" fill="#8da498"/>
   </g>
 </svg>
