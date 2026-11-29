@@ -1658,6 +1658,14 @@ for (const kind of ['torch', 'flashlight']) {
     const room = '#game > svg';
     await expect(page.locator('[data-role="cave-darkness"]')).toBeAttached();
     await expect(page.locator('g[data-light]')).toHaveCount(0);
+    const mode = page.getByRole('switch', { name: 'Hardcore' });
+    await expect(mode).not.toBeChecked();
+    const normal = await page.screenshot({ scale: 'css' });
+    await mode.click();
+    await expect(mode).toBeChecked();
+    const change = await screenshotBrightnessChange(page, normal, room, { flag: [824, 245], poster: [492, 72] });
+    expect(change.flag).toBeLessThan(-4);
+    expect(change.poster).toBeLessThan(-4);
     const withoutDarkness = await page.screenshot({
       scale: 'css',
       style: '[data-role="cave-darkness"] { visibility:hidden !important; }',
@@ -1696,6 +1704,11 @@ for (const kind of ['torch', 'flashlight']) {
       expect(lit.ahead).toBeGreaterThan(lit.behind + 4);
     }
 
+    await mode.click();
+    await expect(mode).not.toBeChecked();
+    await expect(piece).toBeVisible();
+    await mode.click();
+    await expect(light).toBeVisible();
     await dragDrawing(page, piece, 323, 252);
     await expect.poll(async () => (await piecePosition(light)).x).toBeGreaterThan(307);
     await page.mouse.click(20, 20);
@@ -1922,6 +1935,7 @@ test('Vesper asks for light during a quiet stretch of play', async ({ page, cont
     return route.fulfill({ json: { asset: { ...drawings[0], id: 'suggested-plank', name: 'Plank' }, energy: null } });
   });
   await openWorld(page);
+  await page.getByRole('switch', { name: 'Hardcore' }).click();
   await expect(page.locator('#caption')).toContainText('cross this abyss');
   await expect(page.locator('#mic')).toHaveAttribute('data-state', 'listening');
   await page.clock.install();

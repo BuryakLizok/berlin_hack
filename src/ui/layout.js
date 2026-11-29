@@ -37,6 +37,7 @@ export function layout() {
           stroke-width="3" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 26 26)"/>
       </svg><kbd>R</kbd>
     </div>
+    <button id="hardcore-toggle" type="button" role="switch" aria-checked="false"><span aria-hidden="true"></span>Hardcore</button>
     <button id="controls-toggle" type="button" popovertarget="controls-guide" aria-label="Controls">${icon('book', 15)} Controls <span aria-hidden="true">⌄</span></button>
     <aside id="controls-guide" popover="auto" aria-label="Game controls">
       <dl class="keyboard-guide">

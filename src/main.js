@@ -56,10 +56,19 @@ const hints = {
   flag: ['flag', 'flagAgain'],
 };
 const gameAudio = createGameAudio();
+let hardcore = false;
 let game = makeWorld();
+const hardcoreToggle = el('hardcore-toggle');
+hardcoreToggle.addEventListener('click', event => {
+  hardcore = !hardcore;
+  hardcoreToggle.setAttribute('aria-checked', String(hardcore));
+  el('stage').dataset.hardcore = String(hardcore);
+  game.setHardcore(hardcore);
+  if (event.detail) el('game').focus({ preventScroll: true });
+});
 
 function makeWorld() {
-  return mountGame(el('game'), {
+  const world = mountGame(el('game'), {
     onSound: gameAudio.play,
     onResult: outcome,
     onDiscard: discardDrawing,
@@ -82,6 +91,8 @@ function makeWorld() {
         );
     },
   });
+  world.setHardcore(hardcore);
+  return world;
 }
 
 async function discardDrawing(asset) {
@@ -501,7 +512,7 @@ let fullscreenAttempted = false;
 function activate(event) {
   if (
     !controlsGuide.matches(':popover-open') &&
-    !event?.target?.closest?.('#controls-toggle, #controls-guide') &&
+    !event?.target?.closest?.('#controls-toggle, #controls-guide, #hardcore-toggle') &&
     !fullscreenAttempted &&
     document.fullscreenEnabled &&
     !document.fullscreenElement
@@ -1067,7 +1078,7 @@ function playOpening() {
   openingPending = document.hidden || pageAway;
   if (openingPending) return;
   try { ensureAudio(); } catch { /* The caption remains available. */ }
-  const cue = round?.inventory?.some(asset => lightKind(asset) !== 'none') ? 'litGreeting' : 'greeting';
+  const cue = !hardcore ? 'greeting' : round?.inventory?.some(asset => lightKind(asset) !== 'none') ? 'litGreeting' : 'darkGreeting';
   void speak(guideLines[cue], cue);
 }
 

@@ -1,3 +1,5 @@
+import { bankLamps } from './belfry-lights.js';
+
 export function caveLighting(root, defs, node, id, riftStoneClip) {
   const url = (key) => 'url(#' + key + '-' + id + ')';
   function gradient(key, stops, linear = false) {
@@ -7,7 +9,8 @@ export function caveLighting(root, defs, node, id, riftStoneClip) {
     }
     defs.append(gradient);
   }
-  gradient('night', [[0, '#020409', .985], [.58, '#010308', .992], [1, '#010206', 1]]);
+  gradient('night', [[0, '#03070e', .64], [.58, '#02060c', .74], [1, '#010309', .95]]);
+  gradient('blackout', [[0, '#020409', .985], [.58, '#010308', .992], [1, '#010206', 1]]);
   gradient('opening', [[0, 'black', 1], [.35, 'black', .93], [.73, 'black', .46], [1, 'black', 0]]);
   gradient('fireglow', [[0, '#ffb33e', .48], [.23, '#ff932a', .23], [.65, '#ff893d', .085], [1, '#ffa93f', 0]]);
   gradient('wand-glow', [[0, '#fff3b3', .9], [.13, '#ffc969', .63], [.38, '#ff9a48', .34], [.74, '#fd7036', .11], [1, '#dc5432', 0]]);
@@ -42,7 +45,14 @@ export function caveLighting(root, defs, node, id, riftStoneClip) {
   riftLight.append(reflection, opening(253, 60, 32, 37));
   riftLight.style.cssText = 'opacity:0;transition:opacity .25s ease-out';
   // Keep the red opening readable at rest. Summons briefly light the surrounding stone.
-  mask.append(opening(254, 43, 108, 35, .83), footlight, riftLight);
+  const ambient = node('g');
+  ambient.append(opening(260, 50, 87, 45, .57), opening(824, 245, 63, 54, .69),
+    opening(751, 277, 84, 44, .65), opening(492, 72, 111, 50, .66));
+  for (const [x, y] of bankLamps)
+    ambient.append(opening(x, y - 3, 70, 53, .75), opening(x, y + 10, 64, 12, .5));
+  const crack = node('g');
+  crack.append(opening(254, 43, 108, 35, .83), riftLight);
+  mask.append(ambient, crack, footlight);
   defs.append(mask);
   const darkness = node('rect', { ...room, fill: url('night'), mask: url('exposure'), 'data-role': 'cave-darkness' });
   const clip = node('clipPath', { id: 'light-room-' + id });
@@ -124,5 +134,13 @@ export function caveLighting(root, defs, node, id, riftStoneClip) {
       },
     };
   }
-  return { attach, footlight, riftLight, wandGlow: url('wand-glow') };
+  function setHardcore(enabled) {
+    darkness.setAttribute('fill', url(enabled ? 'blackout' : 'night'));
+    ambient.setAttribute('display', enabled ? 'none' : 'inline');
+    crack.setAttribute('display', enabled ? 'inline' : 'none');
+    footlight.setAttribute('rx', enabled ? 36 : 64);
+    footlight.setAttribute('ry', enabled ? 46 : 59);
+    footlight.setAttribute('opacity', enabled ? 1 : .63);
+  }
+  return { setHardcore, attach, footlight, riftLight, wandGlow: url('wand-glow') };
 }

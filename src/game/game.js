@@ -1639,8 +1639,13 @@ export function mountGame(
       const weapons = visible.filter(piece => piece.equipKind !== 'none');
       if (weapons.length) return weapons.some(piece => !piece.fixed) ? 'equip' : 'unpin';
       if (vesper.position.x >= RIGHT_EDGE - 50) return 'weapon';
-      if (!visible.length) return 'light';
+      if (!visible.length) return container.closest('[data-hardcore="true"]') ? 'light' : 'cross';
       return visible.some(piece => piece.lightKind === 'none') ? 'place' : 'cross';
+    },
+    setHardcore(enabled) {
+      scene.lighting.setHardcore(enabled);
+      const dust = scene.root.querySelector('[data-role="particles"]');
+      scene.root.insertBefore(dust, enabled ? scene.root.querySelector('[data-role="cave-darkness"]') : null);
     },
     selectedDrawing: () => selected?.asset.id,
     discardSelected: () => discardPiece(selected),

@@ -27,7 +27,7 @@ body { overscroll-behavior: none; }
   touch-action: none !important;
 }
 #game:focus { outline: none; }
-#game [data-role="milo"] {
+#stage[data-hardcore="true"] #game [data-role="milo"] {
   filter: drop-shadow(0 0 3px rgb(154 212 201 / 55%));
 }
 #level-complete {
@@ -213,7 +213,7 @@ kbd {
   }
 }
 
-#controls-toggle {
+#hardcore-toggle, #controls-toggle {
   position: absolute;
   z-index: 3;
   top: max(12px, env(safe-area-inset-top));
@@ -229,7 +229,13 @@ kbd {
   border-color: #93a59a38;
   box-shadow: none;
 }
-#controls-toggle::before { display: none; }
+#hardcore-toggle { right: auto; left: max(12px, env(safe-area-inset-left)); min-height: 36px; }
+#hardcore-toggle span { width: 22px; height: 12px; border-radius: 8px; border: 1px solid #91a39b; }
+#hardcore-toggle span::after { content: ''; display: block; width: 8px; height: 8px; margin: 1px; border-radius: 50%; background: #a8b7ab; }
+#hardcore-toggle[aria-checked="true"] { color: #ffd4a5; opacity: 1; }
+#hardcore-toggle[aria-checked="true"] span::after { transform: translateX(10px); background: #ffb775; }
+#hardcore-toggle:hover, #hardcore-toggle:focus-visible { opacity: 1; }
+#hardcore-toggle::before, #controls-toggle::before { display: none; }
 #controls-toggle:hover, #controls-toggle:focus-visible,
 #stage:has(#controls-guide:popover-open) #controls-toggle { opacity: 1; }
 #controls-toggle span { color: var(--brass); }
