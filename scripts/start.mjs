@@ -23,6 +23,10 @@ const mime = {
 };
 const server = createServer(async (req, res) => {
   try {
+    if (process.env.RENDER_EXTERNAL_HOSTNAME === 'imagine-it-lantern-hollow.onrender.com') {
+      res.writeHead(308, { Location: 'https://play-dream-knight.onrender.com' + (req.url || '/') }).end();
+      return;
+    }
     if (req.url?.startsWith('/api/')) return await handleApi(req, res);
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
