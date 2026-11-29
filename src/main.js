@@ -45,6 +45,7 @@ const pendingCancellations = new Map();
 let nextHintAt = performance.now() + 16000;
 const hintCounts = new Map();
 const hints = {
+  light: ['askLight'],
   cross: ['askBridge', 'askStep'],
   place: ['placeStep', 'pinStep'],
   weapon: ['askWeapon', 'askRock'],
@@ -1066,7 +1067,8 @@ function playOpening() {
   openingPending = document.hidden || pageAway;
   if (openingPending) return;
   try { ensureAudio(); } catch { /* The caption remains available. */ }
-  void speak(guideLines.greeting, 'greeting');
+  const cue = round?.inventory?.some(asset => lightKind(asset) !== 'none') ? 'litGreeting' : 'greeting';
+  void speak(guideLines[cue], cue);
 }
 
 async function initialize() {

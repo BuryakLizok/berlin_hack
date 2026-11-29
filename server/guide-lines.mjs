@@ -2,8 +2,10 @@ export const guideLines = Object.freeze({
   hello: 'Hello! I’m Vesper. What shall we bring into the cave?',
   help: 'Tell me what to draw. Try “draw a banana”.',
   greeting:
-    'Hmm. I need something to cross this abyss, and something for the beetle on the other side. What could you spawn for me?',
+    'That red crack is all I can see. Can you summon a torch or a flashlight? Then we can cross this abyss.',
+  litGreeting: 'There’s our light. Now, what could we use to cross this abyss?',
   bananaReady: 'A banana! Turn it sideways and pin it over the gap. I think I can land on that.',
+  askLight: 'Could you draw me a torch? Or a flashlight to see the far bank?',
   askBridge: 'That ledge is a long way off. Could you draw me a plank?',
   askStep: 'I wonder if a banana would hold my weight. Could you spawn one?',
   placeStep: 'Could you drag that drawing over the gap? I can jump onto it from here.',

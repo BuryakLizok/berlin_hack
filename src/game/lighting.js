@@ -1,6 +1,4 @@
-import { bankLamps } from './belfry-lights.js';
-
-export function caveLighting(root, defs, node, id) {
+export function caveLighting(root, defs, node, id, riftStoneClip) {
   const url = (key) => 'url(#' + key + '-' + id + ')';
   function gradient(key, stops, linear = false) {
     const gradient = node(linear ? 'linearGradient' : 'radialGradient', { id: key + '-' + id });
@@ -9,7 +7,7 @@ export function caveLighting(root, defs, node, id) {
     }
     defs.append(gradient);
   }
-  gradient('night', [[0, '#03070e', .64], [.58, '#02060c', .74], [1, '#010309', .95]]);
+  gradient('night', [[0, '#020409', .985], [.58, '#010308', .992], [1, '#010206', 1]]);
   gradient('opening', [[0, 'black', 1], [.35, 'black', .93], [.73, 'black', .46], [1, 'black', 0]]);
   gradient('fireglow', [[0, '#ffb33e', .48], [.23, '#ff932a', .23], [.65, '#ff893d', .085], [1, '#ffa93f', 0]]);
   gradient('wand-glow', [[0, '#fff3b3', .9], [.13, '#ffc969', .63], [.38, '#ff9a48', .34], [.74, '#fd7036', .11], [1, '#dc5432', 0]]);
@@ -37,13 +35,14 @@ export function caveLighting(root, defs, node, id) {
   mask.append(node('rect', { ...room, fill: 'white' }));
   const opening = (cx, cy, rx, ry, opacity = 1) =>
     node('ellipse', { cx, cy, rx, ry, opacity, fill: url('opening') });
-  // Give the player, rift and flag just enough local contrast to navigate by.
-  const footlight = opening(0, 0, 64, 59, .63);
-  mask.append(opening(260, 50, 87, 45, .57), opening(824, 245, 63, 54, .69), opening(751, 277, 84, 44, .65), footlight);
-  mask.append(opening(492, 72, 111, 50, .66));
-  for (const [x, y] of bankLamps) {
-    mask.append(opening(x, y - 3, 70, 53, .75), opening(x, y + 10, 64, 12, .5));
-  }
+  const footlight = opening(0, 0, 36, 46);
+  const riftLight = node('g');
+  const reflection = opening(260, 65, 175, 120);
+  reflection.setAttribute('clip-path', riftStoneClip);
+  riftLight.append(reflection, opening(253, 60, 32, 37));
+  riftLight.style.cssText = 'opacity:0;transition:opacity .25s ease-out';
+  // Keep the red opening readable at rest. Summons briefly light the surrounding stone.
+  mask.append(opening(254, 43, 108, 35, .83), footlight, riftLight);
   defs.append(mask);
   const darkness = node('rect', { ...room, fill: url('night'), mask: url('exposure'), 'data-role': 'cave-darkness' });
   const clip = node('clipPath', { id: 'light-room-' + id });
@@ -63,8 +62,8 @@ export function caveLighting(root, defs, node, id) {
     glow.append(tint);
     let flame;
     if (kind === 'torch') {
-      reveal.append(opening(0, 0, 165, 147));
-      tint.append(node('ellipse', { rx: 165, ry: 147, fill: url('fireglow') }));
+      reveal.append(opening(0, 0, 208, 176));
+      tint.append(node('ellipse', { rx: 208, ry: 176, fill: url('fireglow') }));
       flame = node('g', { class: 'torch-wick' });
       flame.append(
         node('path', { d: 'M-5 3Q-9-2-5-9l2-5q-1 6 2 6 4-5 1-15 8 8 5 15l4-4C10-4 6 3 1 4Z', fill: '#e9854e' }),
@@ -93,7 +92,7 @@ export function caveLighting(root, defs, node, id) {
       }
       tint.append(embers);
     } else {
-      const cone = { d: 'M0 -3 Q104 -19 248 -67 Q270 0 248 67 Q104 19 0 3Z', filter: url('penumbra') };
+      const cone = { d: 'M0 -3 Q135 -24 325 -80 Q348 0 325 80 Q135 24 0 3Z', filter: url('penumbra') };
       reveal.append(opening(0, 0, 47, 39), node('path', { ...cone, fill: url('beam-edge') }));
       tint.append(
         node('path', { ...cone, fill: url('beam-air') }),
@@ -125,5 +124,5 @@ export function caveLighting(root, defs, node, id) {
       },
     };
   }
-  return { attach, footlight, wandGlow: url('wand-glow') };
+  return { attach, footlight, riftLight, wandGlow: url('wand-glow') };
 }

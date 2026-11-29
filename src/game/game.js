@@ -140,8 +140,8 @@ function createScene(container) {
   const pieces = svgNode('g', { 'data-role': 'pieces' });
   root.append(flag, shadow, pieces, walker, effects);
   const particles = mountGameParticles(defs, dust, svgNode, sceneCount);
-  const lighting = caveLighting(root, defs, svgNode, sceneCount);
-  root.append(dust);
+  const lighting = caveLighting(root, defs, svgNode, sceneCount, rift.stoneClip);
+  root.insertBefore(dust, root.querySelector('[data-role="cave-darkness"]'));
   container.append(root);
   return {
     root,
@@ -555,6 +555,14 @@ export function mountGame(
     return false;
   }
 
+  function revealRift() {
+    scene.rift.open();
+    if (!motion.matches) {
+      const aperture = scene.lighting.riftLight;
+      aperture.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 1060, easing: 'ease-out' });
+    }
+  }
+
   function openRift() {
     const piece = spawnQueue[0];
     if (!piece) return;
@@ -577,7 +585,7 @@ export function mountGame(
       onArrival(piece.asset);
     }
     onSound('summon');
-    scene.rift.open();
+    revealRift();
     burst(
       RIFT_X,
       RIFT_Y,
@@ -1084,7 +1092,7 @@ export function mountGame(
     scene.walker.removeAttribute('visibility');
     scene.lighting.footlight.removeAttribute('visibility');
     riftExitTick = ticks;
-    scene.rift.open();
+    revealRift();
     burst(RIFT_X, RIFT_Y, 12, ['#ffc484', '#d79259', '#eabd87'], .8, 0, 'rift');
     Body.setVelocity(vesper, { x: 0, y: 2 });
     paint();
@@ -1621,6 +1629,7 @@ export function mountGame(
       if (active === riftAnticipating) return;
       riftAnticipating = active;
       scene.rift.setAnticipating(active);
+      scene.lighting.riftLight.style.opacity = active ? 1 : 0;
     },
     companionGoal() {
       if (won || respawnTicks) return null;
@@ -1630,7 +1639,8 @@ export function mountGame(
       const weapons = visible.filter(piece => piece.equipKind !== 'none');
       if (weapons.length) return weapons.some(piece => !piece.fixed) ? 'equip' : 'unpin';
       if (vesper.position.x >= RIGHT_EDGE - 50) return 'weapon';
-      return visible.length ? 'place' : 'cross';
+      if (!visible.length) return 'light';
+      return visible.some(piece => piece.lightKind === 'none') ? 'place' : 'cross';
     },
     selectedDrawing: () => selected?.asset.id,
     discardSelected: () => discardPiece(selected),

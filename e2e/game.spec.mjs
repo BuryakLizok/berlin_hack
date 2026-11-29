@@ -1911,11 +1911,11 @@ test('R restarts once per two-second hold and short or interrupted holds cancel'
   expect(count).toBe(1);
 });
 
-test('Vesper volunteers a crossing hint during a quiet stretch of play', async ({ page, context }) => {
+test('Vesper asks for light during a quiet stretch of play', async ({ page, context }) => {
   await context.grantPermissions(['microphone']);
   await providerStatus(page);
   const voice = await spokenInput(page);
-  const cues = await guideAudio(page, .5, { askBridge: 12 });
+  const cues = await guideAudio(page, .5, { askLight: 12 });
   const prompts = [];
   await page.route('**/api/objects', route => {
     prompts.push(route.request().postDataJSON().prompt);
@@ -1926,10 +1926,10 @@ test('Vesper volunteers a crossing hint during a quiet stretch of play', async (
   await expect(page.locator('#mic')).toHaveAttribute('data-state', 'listening');
   await page.clock.install();
   await page.clock.runFor(20000);
-  await expect(page.locator('#caption')).toContainText('draw me a plank');
+  await expect(page.locator('#caption')).toContainText('draw me a torch');
   await expect.poll(() => page.evaluate(() => window.guideAudio.length)).toBe(2);
-  expect(cues).toEqual(['greeting', 'askBridge']);
-  // The hint will eventually say "a plank". The player supplies it before that part plays.
+  expect(cues).toEqual(['greeting', 'askLight']);
+  // The player can still interrupt the light hint and summon a plank in the dark.
   await voice.begin('a plank', 'a plank', 'speaking');
   await expect(page.locator('#player-caption')).toHaveText('a plank');
   await voice.end();

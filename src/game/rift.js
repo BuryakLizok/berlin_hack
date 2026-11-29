@@ -212,6 +212,7 @@ export function mountRift(root, node, id) {
     });
   }
   return {
+    stoneClip: 'url(#' + spill + '-stone)',
     setAnticipating(active) {
       const state = String(Boolean(active));
       if (layer.dataset.anticipating === state) return;

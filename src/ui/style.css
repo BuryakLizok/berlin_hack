@@ -27,6 +27,9 @@ body { overscroll-behavior: none; }
   touch-action: none !important;
 }
 #game:focus { outline: none; }
+#game [data-role="milo"] {
+  filter: drop-shadow(0 0 3px rgb(154 212 201 / 55%));
+}
 #level-complete {
   position: absolute;
   top: 26%;
